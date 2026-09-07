@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import SearchBarZh from '@/components/dictionary/SearchBarZh';
-import SearchBarEn from '@/components/dictionary/SearchBarEn';
 import VocabularyTab from '@/components/study/VocabularyTab';
 import SmartQueueStatus from '@/components/SmartQueueStatus';
 import { QUEUE_STRATEGIES } from '@/constants/queueStrategies';
@@ -307,19 +306,11 @@ export default function StudyClient() {
         {/* Search Bar Section */}
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-primary mb-6">Tra Từ Điển &amp; Luyện Tập</h1>
-          {language === 'zh' ? (
-            <SearchBarZh
-              onSelectWord={(word) => search.handleSearch(word.word)}
-              onSearch={search.handleSearch}
-              onSelectExample={(example) => search.setExactExampleDirectly(example, example.chinese)}
-            />
-          ) : (
-            <SearchBarEn
-              onSelectWord={(word) => search.handleSearch(word.word)}
-              onSearch={search.handleSearch}
-              onSelectExample={(example) => search.setExactExampleDirectly(example, example.english)}
-            />
-          )}
+          <SearchBarZh
+            onSelectWord={(word) => search.handleSearch(word.word)}
+            onSearch={search.handleSearch}
+            onSelectExample={(example) => search.setExactExampleDirectly(example, example.chinese)}
+          />
         </div>
 
         {/* Tab Selection */}

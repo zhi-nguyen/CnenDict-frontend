@@ -9,12 +9,12 @@ import { ZhWord } from '@/types/dictionary';
 interface AddToNotebookModalProps {
   isOpen: boolean;
   onClose: () => void;
-  word: any; // Chấp nhận cả ZhWord và EnWord
+  word: ZhWord;
 }
 
 export default function AddToNotebookModal({ isOpen, onClose, word }: AddToNotebookModalProps) {
-  const isEnglish = !word.pinyin && (!!word.ipa || !!word.cefr_level || !/[\u4e00-\u9fff]/.test(word.word));
-  const lang = isEnglish ? 'en' : 'zh';
+  const isEnglish = false;
+  const lang = 'zh';
 
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [selectedNotebookId, setSelectedNotebookId] = useState<string | ''>('');

@@ -404,7 +404,7 @@ export function SystemNotebooksDashboard({ lang, onSearchWord }: SystemNotebooks
     <div className="space-y-8">
       {/* Category Tab Buttons */}
       <div className="flex justify-center gap-3">
-        {(lang === 'en' ? ['hsk', 'pos'] : ['hsk', 'pos', 'tag'] as const).map((cat) => (
+        {(['hsk', 'pos', 'tag'] as const).map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat as any)}
@@ -413,7 +413,7 @@ export function SystemNotebooksDashboard({ lang, onSearchWord }: SystemNotebooks
                 : 'bg-surface text-secondary border-outline hover:border-primary/45'
               }`}
           >
-            {cat === 'hsk' && (lang === 'en' ? 'Cấp độ CEFR' : 'Từ vựng HSK')}
+            {cat === 'hsk' && 'Từ vựng HSK'}
             {cat === 'pos' && (isPremiumUser ? 'Từ loại' : 'Từ loại (Premium)')}
             {cat === 'tag' && (isPremiumUser ? 'Chủ đề' : 'Chủ đề (Premium)')}
           </button>
