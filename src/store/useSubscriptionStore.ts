@@ -23,7 +23,6 @@ export interface VolumeUsageInfo {
   used_day: number;
   service_available?: boolean;
   translation_zh_limit?: number;
-  translation_en_limit?: number;
 }
 
 interface SubscriptionState {

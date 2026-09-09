@@ -30,7 +30,6 @@ interface CoinState {
 const DEFAULT_BALANCE: WalletBalance = { paid: 0, free: 0, shop: 0, total: 0 };
 const DEFAULT_WALLETS: AllWalletBalances = {
   zh: { ...DEFAULT_BALANCE },
-  en: { ...DEFAULT_BALANCE },
 };
 
 export const useCoinStore = create<CoinState>((set, get) => ({
@@ -90,8 +89,8 @@ export const useCoinStore = create<CoinState>((set, get) => ({
   optimisticSpend: (lang: string, amount: number) => {
     set((state) => {
       const wallets = { ...state.wallets };
-      const current = wallets[lang as 'zh' | 'en'];
-      if (!current) return {};
+      const current = wallets.zh;
+      if (!current || lang !== 'zh') return {};
 
       // Paid balance is deducted first, then free balance
       let remaining = amount;
@@ -102,7 +101,7 @@ export const useCoinStore = create<CoinState>((set, get) => ({
       const newPaid = current.paid - deductPaid;
       const newFree = current.free - deductFree;
 
-      wallets[lang as 'zh' | 'en'] = {
+      wallets.zh = {
         paid: newPaid,
         free: newFree,
         shop: current.shop,

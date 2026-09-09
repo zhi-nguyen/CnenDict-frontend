@@ -18,7 +18,7 @@ export interface TaskSubmitResponse {
 export interface TaskStatusResponse {
   id: string;
   status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
-  language: 'en' | 'zh';
+  language: 'zh';
   score: number | null;
   result_data: ScoringResponse | null;
   error_message: string;
@@ -86,7 +86,7 @@ export interface FreeDecodingResponse {
   /** Estimated fluency score */
   fluency_score: number;
   /** Language identifier */
-  language?: 'en' | 'zh';
+  language?: 'zh';
 }
 
 // ─── Union Types ─────────────────────────────────────────────────────────────
