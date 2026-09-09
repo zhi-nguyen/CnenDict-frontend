@@ -157,11 +157,11 @@ export const renderClickableHanzi = (
 
 // ── TTS Browser Fallback ──────────────────────────────────────────────────────
 
-export const speakBrowserFallback = (text: string, lang: 'zh' | 'en', onEnded?: () => void): void => {
+export const speakBrowserFallback = (text: string, _lang: 'zh' | 'en' = 'zh', onEnded?: () => void): void => {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
+    utterance.lang = 'zh-CN';
     if (onEnded) {
       utterance.onend = onEnded;
       utterance.onerror = onEnded;

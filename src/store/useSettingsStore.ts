@@ -11,11 +11,6 @@ export const VOICE_MAP = {
     male_neural: 'zh-CN-YunxiNeural',
     browser_base: 'browser_base',
   },
-  en: {
-    female_neural: 'en-US-AriaNeural',
-    male_neural: 'en-US-GuyNeural',
-    browser_base: 'browser_base',
-  },
 } as const;
 
 // ── Voice Display Labels ──────────────────────────────────────────────────────
@@ -23,11 +18,6 @@ export const VOICE_LABELS = {
   zh: {
     female_neural: 'Nữ (Xiaoxiao)',
     male_neural: 'Nam (Yunxi)',
-    browser_base: 'Trình duyệt',
-  },
-  en: {
-    female_neural: 'Nữ (Aria)',
-    male_neural: 'Nam (Guy)',
     browser_base: 'Trình duyệt',
   },
 } as const;
@@ -47,7 +37,6 @@ export const VOLUME_DEFAULT = 1.0;
 interface SettingsState {
   // --- Cài Đặt Hệ Thống (System Settings) ---
   voiceZh: VoiceOption;
-  voiceEn: VoiceOption;
 
   // --- Cài Đặt Bài Thi (Exam Settings) ---
   examSpeed: number;
@@ -55,15 +44,14 @@ interface SettingsState {
 
   // Actions
   setVoiceZh: (voice: VoiceOption) => void;
-  setVoiceEn: (voice: VoiceOption) => void;
   setExamSpeed: (speed: number) => void;
   setExamVolume: (volume: number) => void;
 
   /**
-   * Returns the Edge-TTS voice name for the given language,
+   * Returns the Edge-TTS voice name for Chinese,
    * or 'browser_base' if browser TTS is selected.
    */
-  getVoiceName: (lang: 'zh' | 'en') => string;
+  getVoiceName: (lang?: 'zh') => string;
 }
 
 // ── Store ─────────────────────────────────────────────────────────────────────
@@ -72,21 +60,18 @@ export const useSettingsStore = create<SettingsState>()(
     (set, get) => ({
       // Defaults
       voiceZh: 'female_neural',
-      voiceEn: 'female_neural',
       examSpeed: SPEED_DEFAULT,
       examVolume: VOLUME_DEFAULT,
 
       // Setters
       setVoiceZh: (voice) => set({ voiceZh: voice }),
-      setVoiceEn: (voice) => set({ voiceEn: voice }),
       setExamSpeed: (speed) => set({ examSpeed: Math.max(SPEED_MIN, Math.min(SPEED_MAX, speed)) }),
       setExamVolume: (volume) => set({ examVolume: Math.max(VOLUME_MIN, Math.min(VOLUME_MAX, volume)) }),
 
       // Helper
-      getVoiceName: (lang) => {
+      getVoiceName: () => {
         const state = get();
-        const voiceKey = lang === 'zh' ? state.voiceZh : state.voiceEn;
-        return VOICE_MAP[lang][voiceKey];
+        return VOICE_MAP.zh[state.voiceZh];
       },
     }),
     {
