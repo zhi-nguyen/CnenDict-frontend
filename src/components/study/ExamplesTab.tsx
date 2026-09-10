@@ -106,7 +106,7 @@ export default function ExamplesTab({
             setIsReportModalOpen(false);
             setSelectedExampleId(null);
           }}
-          contentType={language === 'en' ? 'en_example' : 'zh_example'}
+          contentType="zh_example"
           objectId={selectedExampleId}
           defaultReportType="example"
           title="Báo cáo lỗi ví dụ"
