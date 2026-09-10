@@ -42,7 +42,7 @@ export default function TutorSetupModal({
   });
 
   const { wallets, config: coinConfig, fetchWalletBalances } = useCoinStore();
-  const currentLang = lang === 'en' ? 'en' : 'zh';
+  const currentLang = 'zh';
   const coinCost = coinConfig?.chat_create_cost ?? 5;
   const currentBalance = wallets[currentLang as 'zh' | 'en']?.total ?? 0;
   const hasEnoughCoins = currentBalance >= coinCost;

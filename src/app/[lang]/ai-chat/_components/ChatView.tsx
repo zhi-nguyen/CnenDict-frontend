@@ -61,7 +61,7 @@ export default function ChatView({
   });
 
   const { wallets, config: coinConfig } = useCoinStore();
-  const currentLang = lang === 'en' ? 'en' : 'zh';
+  const currentLang = 'zh';
   const balance = wallets[currentLang as 'zh' | 'en']?.total ?? 0;
   const chatCost = coinConfig?.chat_message_cost ?? 1;
 

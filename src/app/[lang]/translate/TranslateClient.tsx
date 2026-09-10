@@ -27,11 +27,10 @@ const capitalizeSentences = (text: string): string => {
 };
 
 export default function TranslateClient() {
-  const params = useParams();
-  const language = (params?.lang as string) === 'en' ? 'en' : 'zh';
+  const language: 'zh' = 'zh';
 
-  const defaultDirection = language === 'en' ? 'en_vi' : 'zh_vi';
-  const [direction, setDirection] = useState<'zh_vi' | 'vi_zh' | 'en_vi' | 'vi_en'>(defaultDirection);
+  const defaultDirection = 'zh_vi';
+  const [direction, setDirection] = useState<'zh_vi' | 'vi_zh'>(defaultDirection);
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -70,16 +69,13 @@ export default function TranslateClient() {
 
   // Update direction default when language URL param changes
   useEffect(() => {
-    setDirection(language === 'en' ? 'en_vi' : 'zh_vi');
+    setDirection('zh_vi');
     handleClear();
   }, [language]);
 
   const handleSwapDirection = () => {
-    const nextDirection = 
-      direction === 'zh_vi' ? 'vi_zh' :
-      direction === 'vi_zh' ? 'zh_vi' :
-      direction === 'en_vi' ? 'vi_en' : 'en_vi';
-    
+    const nextDirection = direction === 'zh_vi' ? 'vi_zh' : 'zh_vi';
+
     setDirection(nextDirection);
     // Keep input text and clear the previous translated result
     setTranslatedText('');
@@ -89,24 +85,20 @@ export default function TranslateClient() {
 
   const { isAuthenticated } = useAuthStore();
 
-  const isEnMode = direction !== 'zh_vi';
-
   const defaultLimit = (() => {
     if (!isAuthenticated) {
-      return isEnMode ? 300 : 150;
+      return 150;
     }
     const t = (tier || 'Free').toLowerCase();
-    if (t === 'plus') return isEnMode ? 2000 : 1000;
-    if (t === 'pro') return isEnMode ? 4000 : 2000;
-    if (t === 'premium') return isEnMode ? 6000 : 3000;
-    return isEnMode ? 1000 : 500; // Free
+    if (t === 'plus') return 1000;
+    if (t === 'pro') return 2000;
+    if (t === 'premium') return 3000;
+    return 500; // Free
   })();
 
   const limit = (() => {
     if (usageData) {
-      return isEnMode
-        ? (usageData.translation_en_limit ?? defaultLimit)
-        : (usageData.translation_zh_limit ?? defaultLimit);
+      return usageData.translation_zh_limit ?? defaultLimit;
     }
     return defaultLimit;
   })();
@@ -378,7 +370,7 @@ export default function TranslateClient() {
               <div className="w-full max-w-md">
                 <SmartQueueStatus
                   phase={translationPhase}
-                  strategy={language === 'en' ? QUEUE_STRATEGIES.translation_en : QUEUE_STRATEGIES.translation_zh}
+                  strategy={QUEUE_STRATEGIES.translation_zh}
                   onRetry={handleTranslate}
                   errorMessage={errorMsg}
                 />
