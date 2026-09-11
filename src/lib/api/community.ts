@@ -1,23 +1,18 @@
 import { djangoClient } from '@/lib/apiClient';
-import axios from 'axios';
-import { useAuthStore } from '@/store/useAuthStore';
 
 // ═══════════════════════════════════════════
-//  IMAGE UPLOAD TO FASTAPI VIA NGINX
+//  COMMUNITY IMAGE UPLOAD (DJANGO MONOLITH)
 // ═══════════════════════════════════════════
 
 export const uploadCommunityImage = async (file: File, lang: string = 'zh') => {
-  const token = useAuthStore.getState().accessToken;
   const formData = new FormData();
   formData.append('file', file);
   formData.append('lang', lang);
 
-  const gatewayUrl = process.env.NEXT_PUBLIC_API_URL || '';
-  const response = await axios.post(`${gatewayUrl}/api/image/community/upload`, formData, {
+  const response = await djangoClient.post('/media/image/community/upload/', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
-      'Authorization': `Bearer ${token}`
-    }
+    },
   });
   return response.data; // Returns: { image_url: string, temp_path: string }
 };
