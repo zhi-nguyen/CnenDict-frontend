@@ -12,13 +12,12 @@ interface LevelProgress {
 interface LevelCardProps {
   levels: {
     zh: LevelProgress;
-    en: LevelProgress;
   } | null;
-  lang: 'zh' | 'en';
+  lang?: 'zh';
   isLoading?: boolean;
 }
 
-export default function LevelCard({ levels, lang, isLoading = false }: LevelCardProps) {
+export default function LevelCard({ levels, isLoading = false }: LevelCardProps) {
   if (isLoading || !levels) {
     return (
       <div className="bg-white border border-outline rounded-2xl p-6 flex flex-col shadow-sm animate-pulse">
@@ -33,8 +32,8 @@ export default function LevelCard({ levels, lang, isLoading = false }: LevelCard
     );
   }
 
-  const renderLanguageLevel = (langCode: 'zh' | 'en', title: string, flag: string, color: string, progressColor: string) => {
-    const data = levels[langCode];
+  const renderLanguageLevel = (title: string, flag: string, color: string, progressColor: string) => {
+    const data = levels.zh;
     const percentage = data.exp_required > 0 ? Math.min((data.current_exp / data.exp_required) * 100, 100) : 0;
 
     return (
@@ -83,9 +82,7 @@ export default function LevelCard({ levels, lang, isLoading = false }: LevelCard
 
       {/* Levels list */}
       <div className="w-full">
-        {lang === 'zh'
-          ? renderLanguageLevel('zh', 'Tiếng Trung', '🇨🇳', 'bg-[#FF4D4F]', 'bg-[#FF4D4F]')
-          : renderLanguageLevel('en', 'Tiếng Anh', '🇬🇧', 'bg-[#1890FF]', 'bg-[#1890FF]')}
+        {renderLanguageLevel('Tiếng Trung', '🇨🇳', 'bg-[#FF4D4F]', 'bg-[#FF4D4F]')}
       </div>
     </div>
   );

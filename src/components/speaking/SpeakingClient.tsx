@@ -197,21 +197,13 @@ export default function SpeakingClient() {
             isAuthLoading={queue.isAuthLoading}
           />
 
-          {/* Spell Error Warning */}
-          {hasSpellErrors && (
-            <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl animate-fade-in">
-              <span className="material-symbols-outlined text-red-500 text-lg">warning</span>
-              <p className="text-xs font-semibold text-red-600">
-                Hãy sửa lỗi chính tả trước khi ghi âm hoặc tải file lên
-              </p>
-            </div>
-          )}
+          {/* Spell Error Warning removed with English spellcheck */}
         </div>
 
         {/* ── Smart Queue Status ── */}
         <SmartQueueStatus
           phase={queue.phase}
-          strategy={language === 'en' ? QUEUE_STRATEGIES.speaking_en : QUEUE_STRATEGIES.speaking_zh}
+          strategy={QUEUE_STRATEGIES.speaking_zh}
           onRetry={queue.retry}
           errorMessage={queue.errorMessage}
           errorType={queue.errorType}

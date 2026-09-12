@@ -224,9 +224,9 @@ export default function TranslateClient() {
     setTranslationPhase('idle');
   };
 
-  const sourceLangLabel = direction === 'zh_vi' ? 'Tiếng Trung' : direction === 'en_vi' ? 'Tiếng Anh' : 'Tiếng Việt';
-  const targetLangLabel = direction === 'zh_vi' || direction === 'en_vi' ? 'Tiếng Việt' : direction === 'vi_zh' ? 'Tiếng Trung' : 'Tiếng Anh';
-  const textPlaceholder = direction === 'zh_vi' ? 'Nhập văn bản tiếng Trung cần dịch...' : direction === 'en_vi' ? 'Nhập văn bản tiếng Anh cần dịch...' : 'Nhập văn bản tiếng Việt cần dịch...';
+  const sourceLangLabel = direction === 'zh_vi' ? 'Tiếng Trung' : 'Tiếng Việt';
+  const targetLangLabel = direction === 'zh_vi' ? 'Tiếng Việt' : 'Tiếng Trung';
+  const textPlaceholder = direction === 'zh_vi' ? 'Nhập văn bản tiếng Trung cần dịch...' : 'Nhập văn bản tiếng Việt cần dịch...';
 
   return (
     <div className="flex flex-col min-h-full gap-6">
@@ -286,10 +286,10 @@ export default function TranslateClient() {
           <div className="flex justify-between items-center px-4 py-3 border-b border-outline">
             <span className="font-semibold text-secondary">{sourceLangLabel}</span>
             <div className="flex items-center gap-2">
-              {direction !== 'vi_zh' && direction !== 'vi_en' && inputText.trim() && (
+              {direction === 'zh_vi' && inputText.trim() && (
                 <SpeakerIcon
                   text={inputText}
-                  lang={direction === 'zh_vi' ? 'zh' : 'en'}
+                  lang="zh"
                   size={20}
                   variant="material"
                   className="text-secondary/60 hover:text-primary transition-colors p-1 flex items-center"
@@ -346,10 +346,10 @@ export default function TranslateClient() {
           <div className="flex justify-between items-center px-4 py-3 border-b border-outline">
             <span className="font-semibold text-secondary">{targetLangLabel}</span>
             <div className="flex items-center gap-2">
-              {(direction === 'vi_zh' || direction === 'vi_en') && translatedText.trim() && (
+              {direction === 'vi_zh' && translatedText.trim() && (
                 <SpeakerIcon
                   text={translatedText}
-                  lang={direction === 'vi_zh' ? 'zh' : 'en'}
+                  lang="zh"
                   size={20}
                   variant="material"
                   className="text-secondary/60 hover:text-primary transition-colors p-1 flex items-center"
