@@ -12,18 +12,19 @@ interface DeepPracticeWriteTabProps {
   onSkip?: () => void;
 }
 
+const TARGET_LANG = 'zh';
+const MAX_WRITING_CHARS = 30;
+
 export default function DeepPracticeWriteTab({
   vocabulary,
-  lang,
   onAnswered,
   onSkip,
 }: DeepPracticeWriteTabProps) {
   const tier = useSubscriptionStore((state) => state.tier);
   const { wallets, config: coinConfig, fetchWalletBalances, fetchCoinConfig } = useCoinStore();
   
-  const targetLang = lang === 'en' ? 'en' : 'zh';
-  const balance = targetLang === 'zh' ? wallets.zh.total : wallets.en.total;
-  const langName = targetLang === 'zh' ? 'Linh Thạch' : 'Coin';
+  const balance = wallets.zh.total;
+  const langName = 'Linh Thạch';
 
   const [text, setText] = useState('');
   const [isChecking, setIsChecking] = useState(false);
@@ -31,15 +32,11 @@ export default function DeepPracticeWriteTab({
   const [errorMsg, setErrorMsg] = useState('');
   const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
 
-  const getWordCount = (val: string) => {
+  const getCharCount = (val: string) => {
     if (!val.trim()) return 0;
-    if (lang === 'en') {
-      return val.trim().split(/\s+/).length;
-    } else {
-      return val.replace(/\s+/g, '').length;
-    }
+    return val.replace(/\s+/g, '').length;
   };
-  const wordCount = getWordCount(text);
+  const charCount = getCharCount(text);
 
   useEffect(() => {
     fetchWalletBalances();
@@ -50,7 +47,7 @@ export default function DeepPracticeWriteTab({
   useEffect(() => {
     const checkPending = async () => {
       try {
-        const res = await getPendingWritingTask(targetLang, 'deep_practice');
+        const res = await getPendingWritingTask(TARGET_LANG, 'deep_practice');
         if (res.has_pending && res.task_id && res.target_word === vocabulary) {
           setPendingTaskId(res.task_id);
           setIsChecking(true);
@@ -61,7 +58,7 @@ export default function DeepPracticeWriteTab({
       }
     };
     checkPending();
-  }, [vocabulary, targetLang]);
+  }, [vocabulary]);
 
   // Fallback Polling
   useEffect(() => {
@@ -132,9 +129,7 @@ export default function DeepPracticeWriteTab({
     if (!text.trim()) return 0;
     if (tier && tier !== 'Free') return 0; // VIP is free
 
-    return targetLang === 'zh'
-      ? (coinConfig?.writing_base_cost_zh ?? 1)
-      : (coinConfig?.writing_base_cost_en ?? 1);
+    return coinConfig?.writing_base_cost_zh ?? 1;
   };
   const cost = calculateCost();
 
@@ -153,43 +148,27 @@ export default function DeepPracticeWriteTab({
       return;
     }
 
-    // Language validation
-    if (lang === 'zh') {
-      if (!/[\u4e00-\u9fa5]/.test(text)) {
-        setErrorMsg("Vui lòng viết câu bằng tiếng Trung (chữ Hán).");
-        setIsChecking(false);
-        return;
-      }
-      if (/[a-zA-Z]/.test(text)) {
-        setErrorMsg("Câu viết tiếng Trung không được chứa các từ không phải tiếng Trung (chữ Latin).");
-        setIsChecking(false);
-        return;
-      }
-    } else if (lang === 'en') {
-      if (!/[a-zA-Z]/.test(text)) {
-        setErrorMsg("Vui lòng viết câu bằng tiếng Anh.");
-        setIsChecking(false);
-        return;
-      }
-      if (/[\u4e00-\u9fa5]/.test(text)) {
-        setErrorMsg("Câu viết tiếng Anh không được chứa chữ Trung Quốc.");
-        setIsChecking(false);
-        return;
-      }
+    // Chinese language validation
+    if (!/[\u4e00-\u9fa5]/.test(text)) {
+      setErrorMsg("Vui lòng viết câu bằng tiếng Trung (chữ Hán).");
+      setIsChecking(false);
+      return;
+    }
+    if (/[a-zA-Z]/.test(text)) {
+      setErrorMsg("Câu viết tiếng Trung không được chứa các từ không phải tiếng Trung (chữ Latin).");
+      setIsChecking(false);
+      return;
     }
 
-    const currentWordCount = getWordCount(text);
-    if (currentWordCount > 30) {
-      setErrorMsg(lang === 'en' 
-        ? "Câu viết của bạn không được vượt quá 30 từ." 
-        : "Câu viết của bạn không được vượt quá 30 chữ."
-      );
+    const currentCharCount = getCharCount(text);
+    if (currentCharCount > MAX_WRITING_CHARS) {
+      setErrorMsg(`Câu viết của bạn không được vượt quá ${MAX_WRITING_CHARS} chữ.`);
       setIsChecking(false);
       return;
     }
 
     try {
-      const response = await checkDeepPracticeWritingExercise(text.trim(), vocabulary, targetLang);
+      const response = await checkDeepPracticeWritingExercise(text.trim(), vocabulary, TARGET_LANG);
       if (response.status === 'PENDING' && response.task_id) {
         setPendingTaskId(response.task_id);
       } else if (response.status === 'SUCCESS') {
@@ -220,11 +199,11 @@ export default function DeepPracticeWriteTab({
         disabled={isChecking}
         rows={4}
         className="w-full p-4 rounded-xl border border-outline focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none font-body-md text-body-md text-primary mb-1 shadow-sm transition-colors"
-        placeholder={lang === 'en' ? "VD: I want to learn Chinese." : "VD: 我想学习汉语。"}
+        placeholder="VD: 我想学习汉语。"
       />
       <div className="flex justify-end text-xs text-secondary mb-4 select-none">
-        <span className={wordCount > 30 ? 'text-red-500 font-bold animate-pulse' : ''}>
-          {wordCount}/30 {lang === 'en' ? 'từ' : 'chữ'}
+        <span className={charCount > MAX_WRITING_CHARS ? 'text-red-500 font-bold animate-pulse' : ''}>
+          {charCount}/{MAX_WRITING_CHARS} chữ
         </span>
       </div>
 
@@ -264,7 +243,7 @@ export default function DeepPracticeWriteTab({
           )}
           <button
             onClick={handleCheck}
-            disabled={isChecking || !text.trim() || wordCount > 30 || (cost > 0 && balance < cost)}
+            disabled={isChecking || !text.trim() || charCount > MAX_WRITING_CHARS || (cost > 0 && balance < cost)}
             className="flex-1 py-3.5 rounded-xl bg-primary text-white font-bold text-sm hover:opacity-90 transition-opacity shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isChecking ? (

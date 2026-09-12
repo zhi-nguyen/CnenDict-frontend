@@ -401,7 +401,7 @@ export default function PracticeHub({ word, language, hideHeader }: PracticeHubP
         <div className="mt-4 mb-6">
           <SmartQueueStatus
             phase={queue.phase}
-            strategy={lang === 'en' ? QUEUE_STRATEGIES.speaking_en : QUEUE_STRATEGIES.speaking_zh}
+            strategy={QUEUE_STRATEGIES.speaking_zh}
             onRetry={queue.retry}
             errorMessage={queue.errorMessage}
             errorType={queue.errorType}

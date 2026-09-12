@@ -255,8 +255,8 @@ export default function FlashcardPlayModal({
     saveSessionToLocalStorage(0, shuffled, new Set(), newSessionId, []);
 
     // Prefetch first word's TTS, then auto-play once ready
-    const voiceName = useSettingsStore.getState().getVoiceName(lang === 'en' ? 'en' : 'zh');
-    const ttsLang = lang === 'en' ? 'en' : 'zh' as const;
+    const voiceName = useSettingsStore.getState().getVoiceName('zh');
+    const ttsLang = 'zh' as const;
 
     if (shuffled.length > 0 && voiceName !== 'browser_base') {
       // Prefetch the first word so it's in the browser cache before playback
@@ -554,9 +554,9 @@ export default function FlashcardPlayModal({
 
               {/* Reward potential info */}
               <div className="p-3.5 bg-primary/5 border border-primary/10 rounded-2xl text-xs text-secondary leading-relaxed">
-                💡 <strong>Phần thưởng Linh Thạch/Coin:</strong> Cứ mỗi 5 từ thuộc trong phiên học này, bạn sẽ nhận được 1 {lang === 'zh' ? 'Linh Thạch' : 'Coin'} thưởng (không tính từ bỏ qua).  
+                💡 <strong>Phần thưởng Linh Thạch:</strong> Cứ mỗi 5 từ thuộc trong phiên học này, bạn sẽ nhận được 1 Linh Thạch thưởng (không tính từ bỏ qua).
                 <br />
-                Số dư ví hiện tại: <strong>{lang === 'zh' ? '💎' : '🪙'} {lang === 'zh' ? (wallets?.zh?.total ?? 0) : (wallets?.en?.total ?? 0)}</strong>.
+                Số dư ví hiện tại: <strong>💎 {wallets?.zh?.total ?? 0}</strong>.
               </div>
 
               <button

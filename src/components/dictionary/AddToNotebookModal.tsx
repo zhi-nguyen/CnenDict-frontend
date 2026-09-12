@@ -9,11 +9,10 @@ import { ZhWord } from '@/types/dictionary';
 interface AddToNotebookModalProps {
   isOpen: boolean;
   onClose: () => void;
-  word: ZhWord;
+  word: Partial<ZhWord> & { word: string; translation_vi?: string };
 }
 
 export default function AddToNotebookModal({ isOpen, onClose, word }: AddToNotebookModalProps) {
-  const isEnglish = false;
   const lang = 'zh';
 
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
@@ -44,7 +43,7 @@ export default function AddToNotebookModal({ isOpen, onClose, word }: AddToNoteb
       loadNotebooks(lang);
       // Reset state for new word
       setVocab(word.word || '');
-      setPinyin(word.pinyin || word.ipa || '');
+      setPinyin(word.pinyin || '');
       setMeaning(word.translation_vi || '');
       setNote('');
       setErrorMsg('');
@@ -246,7 +245,7 @@ export default function AddToNotebookModal({ isOpen, onClose, word }: AddToNoteb
             
             <div>
               <label className="block text-sm font-medium text-secondary mb-1">
-                Từ vựng ({lang === 'en' ? 'Tiếng Anh' : 'Tiếng Trung'})
+                Từ vựng (Tiếng Trung)
               </label>
               <input 
                 type="text" 
@@ -259,7 +258,7 @@ export default function AddToNotebookModal({ isOpen, onClose, word }: AddToNoteb
 
             <div>
               <label className="block text-sm font-medium text-secondary mb-1">
-                {lang === 'en' ? 'Phiên âm (IPA)' : 'Pinyin (Bính âm)'}
+                Pinyin (Bính âm)
               </label>
               <input 
                 type="text" 

@@ -298,13 +298,13 @@ export const playTTSWithClientCache = async (
   stopActiveTTS();
   const myToken = currentPlaybackToken;
 
-  const langCode = lang === 'en' ? 'en' : 'zh';
+  const langCode = 'zh';
 
   let resolvedVoice = voice;
   if (!resolvedVoice) {
     try {
       if (typeof window !== 'undefined') {
-        resolvedVoice = useSettingsStore.getState().getVoiceName(lang);
+        resolvedVoice = useSettingsStore.getState().getVoiceName('zh');
       }
     } catch (e) {
       // Ignored
@@ -524,13 +524,13 @@ export const prefetchTTS = async (
   voice?: string
 ): Promise<void> => {
   if (!text) return;
-  const langCode = lang === 'en' ? 'en' : 'zh';
+  const langCode = 'zh';
 
   let resolvedVoice = voice;
   if (!resolvedVoice) {
     try {
       if (typeof window !== 'undefined') {
-        resolvedVoice = useSettingsStore.getState().getVoiceName(lang);
+        resolvedVoice = useSettingsStore.getState().getVoiceName('zh');
       }
     } catch (e) {
       // Ignored
