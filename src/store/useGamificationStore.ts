@@ -15,39 +15,28 @@ import { useCoinStore } from '@/store/useCoinStore';
 
 
 interface GamificationState {
-  // --- Streak data ---
   currentStreak: number;
   maxStreak: number;
 
-  // --- Daily target ---
   /** User's configured daily target. Fetched from GET /gamification/targets/ */
   dailyTarget: GamificationTarget;
 
-  // --- Today's progress ---
-  /** Number of vocabulary words learned today (aggregated from study history). */
   todayWords: number;
-  /** Study duration in minutes for today (converted from study_duration_seconds). */
   todayDuration: number;
 
-  // --- Weekly chart data (7 days) ---
   weeklyHistory: WeeklyChartDataPoint[];
 
-  // --- Raw history (kept for totalWords calculation in badge logic) ---
+  /** Kept for totalWords calculation in badge logic. */
   rawHistory: StudyHistoryResponse[];
 
-  // --- Levels progress ---
   levels: {
     zh: { level: number; current_exp: number; exp_required: number; total_exp: number; };
   } | null;
 
-  // --- Loading / init flags ---
-  /** True while the initial streak fetch is in progress (used by StreakCard). */
   isLoading: boolean;
-  /** True while the full dashboard data set (target + history) is being fetched. */
   isLoadingDashboard: boolean;
   isInitialized: boolean;
 
-  // --- Actions ---
   fetchGamificationData: () => Promise<void>;
   /**
    * Fetches streak + target + study history in parallel.
@@ -77,10 +66,6 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
   isLoadingDashboard: false,
   isInitialized: false,
 
-  // ---------------------------------------------------------------------------
-  // fetchGamificationData — lightweight fetch (streak only).
-  // Kept for backward compatibility with the auth-state subscriber below.
-  // ---------------------------------------------------------------------------
   fetchGamificationData: async () => {
     if (get().isInitialized) return;
     if (!useAuthStore.getState().isAuthenticated) return;
@@ -100,10 +85,6 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
     }
   },
 
-  // ---------------------------------------------------------------------------
-  // fetchDashboardData — parallel fetch of all data needed by the Dashboard.
-  // Uses Promise.allSettled so a single failing endpoint does not block others.
-  // ---------------------------------------------------------------------------
   fetchDashboardData: async () => {
     if (!useAuthStore.getState().isAuthenticated) return;
 
@@ -138,26 +119,19 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
     }
   },
 
-  // ---------------------------------------------------------------------------
-  // logActivity — post a study session and apply optimistic UI updates.
-  // ---------------------------------------------------------------------------
   logActivity: async (payload: StudyHistoryPayload) => {
     try {
       const response = await logStudyHistory(payload);
 
-      // Optimistic UI: reflect the new data immediately without a full re-fetch.
       set((state) => {
-        // Update today's totals
         const newTodayWords = state.todayWords + (payload.vocabulary_learned ?? 0);
         const addedSeconds = payload.study_duration_seconds ?? 0;
         const newTodayDuration = Math.floor(
           (state.todayDuration * 60 + addedSeconds) / 60
         );
 
-        // If the user had no streak, bump it to 1 as a hopeful optimistic value
         const newStreak = state.currentStreak === 0 ? 1 : state.currentStreak;
 
-        // Update today's entry in the weekly chart without re-fetching
         const updatedWeekly = state.weeklyHistory.map((point) =>
           point.isToday
             ? { ...point, words: point.words + (payload.vocabulary_learned ?? 0) }
@@ -179,9 +153,6 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
     }
   },
 
-  // ---------------------------------------------------------------------------
-  // resetStore — called on logout.
-  // ---------------------------------------------------------------------------
   resetStore: () => {
     set({
       currentStreak: 0,
@@ -199,9 +170,6 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
   },
 }));
 
-// ---------------------------------------------------------------------------
-// Subscribe to auth state changes to keep gamification in sync (login/logout)
-// ---------------------------------------------------------------------------
 let lastIsAuthenticated = useAuthStore.getState().isAuthenticated;
 useAuthStore.subscribe((state) => {
   if (state.isAuthenticated !== lastIsAuthenticated) {
