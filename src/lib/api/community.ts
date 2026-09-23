@@ -1,9 +1,5 @@
 import { djangoClient } from '@/lib/apiClient';
 
-// ═══════════════════════════════════════════
-//  COMMUNITY IMAGE UPLOAD (DJANGO MONOLITH)
-// ═══════════════════════════════════════════
-
 export const uploadCommunityImage = async (file: File, lang: string = 'zh') => {
   const formData = new FormData();
   formData.append('file', file);
@@ -16,10 +12,6 @@ export const uploadCommunityImage = async (file: File, lang: string = 'zh') => {
   });
   return response.data; // Returns: { image_url: string, temp_path: string }
 };
-
-// ═══════════════════════════════════════════
-//  WORD COMMENTS SYSTEM
-// ═══════════════════════════════════════════
 
 export const getWordComments = async (wordId: string, lang: string) => {
   const response = await djangoClient.get(`/community/word-comments/?word_id=${wordId}&lang=${lang}`);
@@ -40,10 +32,6 @@ export const voteWordComment = async (commentId: string, vote: number) => {
   const response = await djangoClient.post(`/community/word-comments/${commentId}/vote/`, { vote });
   return response.data;
 };
-
-// ═══════════════════════════════════════════
-//  FORUM & POST SYSTEM
-// ═══════════════════════════════════════════
 
 export const getForumPosts = async (lang: string) => {
   const response = await djangoClient.get(`/community/posts/?lang=${lang}`);
@@ -75,10 +63,6 @@ export const bookmarkForumPost = async (postId: string) => {
   return response.data;
 };
 
-// ═══════════════════════════════════════════
-//  POST COMMENTS SYSTEM
-// ═══════════════════════════════════════════
-
 export const getPostComments = async (postId: string) => {
   const response = await djangoClient.get(`/community/posts/${postId}/comments/`);
   return response.data;
@@ -99,10 +83,6 @@ export const likePostComment = async (commentId: string) => {
   return response.data;
 };
 
-// ═══════════════════════════════════════════
-//  REPORTS & APPEALS
-// ═══════════════════════════════════════════
-
 export const reportContent = async (contentType: 'post' | 'post_comment' | 'word_comment', objectId: string, reason: string, detail: string = '') => {
   const response = await djangoClient.post('/community/report/', { content_type: contentType, object_id: objectId, reason, detail });
   return response.data;
@@ -117,10 +97,6 @@ export const createAppeal = async (contentType: 'post' | 'post_comment' | 'word_
   const response = await djangoClient.post('/community/appeals/', { content_type: contentType, object_id: objectId, reason });
   return response.data;
 };
-
-// ═══════════════════════════════════════════
-//  MY PROFILE MANAGEMENT TABS
-// ═══════════════════════════════════════════
 
 export const getMyPosts = async () => {
   const response = await djangoClient.get('/community/me/posts/');
@@ -146,10 +122,6 @@ export const getMyHiddenContent = async () => {
   const response = await djangoClient.get('/community/me/hidden/');
   return response.data;
 };
-
-// ═══════════════════════════════════════════
-//  LEADERBOARD SYSTEM
-// ═══════════════════════════════════════════
 
 export const getLeaderboard = async (boardType: string, lang: string) => {
   const response = await djangoClient.get(`/leaderboard/?board_type=${boardType}&lang=${lang}`);
