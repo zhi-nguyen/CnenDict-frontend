@@ -128,14 +128,12 @@ export function useAzureSpeech(): UseAzureSpeechReturn {
     setInterimTranscript('');
     accumulatedTextRef.current = '';
 
-    // 1. Ensure token is fresh
     const tokenOk = await fetchToken();
     if (!tokenOk || !tokenRef.current || !regionRef.current) {
       setError('Dịch vụ giọng nói chưa sẵn sàng. Vui lòng thử lại.');
       return;
     }
 
-    // 2. Establish Speech and Audio configuration
     try {
       const speechConfig = sdk.SpeechConfig.fromAuthorizationToken(tokenRef.current, regionRef.current);
       

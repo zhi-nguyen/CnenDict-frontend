@@ -51,7 +51,6 @@ export function usePronunciationScorer(): UsePronunciationScorerReturn {
     setResult(null);
 
     try {
-      // ── Validate text input ("Warm welcome" layer) ─────────────────
       if (targetText && targetText.trim() !== '') {
         const lang = language || 'en';
         const validation = validateTextInput(targetText.trim(), lang);
@@ -60,19 +59,16 @@ export function usePronunciationScorer(): UsePronunciationScorerReturn {
         }
       }
 
-      // ── Build multipart form ──────────────────────────────────────────
       const formData = new FormData();
       formData.append('audio_file', audioBlob, 'recording.wav');
       if (language) {
         formData.append('language', language);
       }
 
-      // Conditionally append target_text for Read-Aloud (Branch A) routing
       if (targetText && targetText.trim() !== '') {
         formData.append('target_text', targetText.trim());
       }
 
-      // ── Send request ──────────────────────────────────────────────────
       const response = await apiClient.post('/score', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
