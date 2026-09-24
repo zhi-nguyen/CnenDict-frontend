@@ -31,7 +31,6 @@ export default function SmartQueueStatus({
 
   const activeElapsed = elapsedSeconds !== undefined ? elapsedSeconds : localElapsed;
 
-  // 1. Kích hoạt tự động bộ đếm thời gian nếu không truyền prop elapsedSeconds
   useEffect(() => {
     if (elapsedSeconds !== undefined) return;
     if (['uploading', 'queued', 'processing'].includes(phase)) {
@@ -44,7 +43,6 @@ export default function SmartQueueStatus({
     }
   }, [phase, elapsedSeconds]);
 
-  // 2. Trích xuất ngẫu nhiên nội dung Tips khi thời gian trôi qua vượt EWT ban đầu
   const triggerTipSeconds = initialEWT && initialEWT > 0 ? initialEWT : 3;
   useEffect(() => {
     if (activeElapsed === triggerTipSeconds && strategy?.tips?.length > 0) {
@@ -57,7 +55,6 @@ export default function SmartQueueStatus({
     return null;
   }
 
-  // 3. Logic phân phối nội dung thông báo động theo các mốc thời gian
   const threshold = initialEWT && initialEWT > 0 ? initialEWT : 5;
   const isStage3 = activeElapsed >= threshold;
   const isCongested = activeElapsed >= 2 * threshold;
@@ -75,7 +72,6 @@ export default function SmartQueueStatus({
     displayMessage = stage3[0] || 'Vui lòng chờ trong giây lát...';
   }
 
-  // 4. Phân tích lỗi (Error Classification) để hiển thị tiêu đề và nội dung phù hợp
   let effectiveErrorType = errorType;
   if (!effectiveErrorType && errorMessage) {
     const msg = String(errorMessage || '').toLowerCase();
