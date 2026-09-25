@@ -200,8 +200,6 @@ export default function HanziTab({
   );
 }
 
-// ── Sub-component: Hanzi Details Panel ────────────────────────────────────────
-
 interface HanziDetailsPanelProps {
   selectedHanziChar: string;
   charWord: ZhWord | null;
