@@ -4,11 +4,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { Persona, Message, EMOTION_MAP } from './types';
 import ChatDrawer from './ChatDrawer';
-import AlertModal from '@/components/AlertModal';
 import { useCoinStore } from '@/store/useCoinStore';
 import Link from 'next/link';
 import { getMediaUrl } from '@/lib/mediaUtils';
-import { useAzureSpeech } from '@/hooks/useAzureSpeech';
 
 
 interface ChatViewProps {
@@ -48,62 +46,11 @@ export default function ChatView({
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
   const [activeQuizAnswers, setActiveQuizAnswers] = useState<Record<string, string>>({});
   const [quizResults, setQuizResults] = useState<Record<string, boolean>>({});
-  const [alertConfig, setAlertConfig] = useState<{
-    isOpen: boolean;
-    type: 'success' | 'error' | 'info';
-    title: string;
-    message: string;
-  }>({
-    isOpen: false,
-    type: 'info',
-    title: '',
-    message: '',
-  });
 
   const { wallets, config: coinConfig } = useCoinStore();
   const currentLang = 'zh';
   const balance = wallets.zh?.total ?? 0;
   const chatCost = coinConfig?.chat_message_cost ?? 1;
-
-  const {
-    transcript,
-    interimTranscript,
-    isListening: isSpeechListening,
-    hasPermission: hasSpeechPermission,
-    error: speechError,
-    checkMicrophonePermission,
-    startListening: startSpeechListening,
-    stopListening: stopSpeechListening,
-  } = useAzureSpeech();
-
-  const wasListeningRef = useRef(false);
-  const latestTranscriptRef = useRef('');
-
-  useEffect(() => {
-    latestTranscriptRef.current = transcript;
-  }, [transcript]);
-
-  useEffect(() => {
-    if (speechError) {
-      setAlertConfig({
-        isOpen: true,
-        type: 'error',
-        title: 'Lỗi ghi âm',
-        message: speechError,
-      });
-    }
-  }, [speechError]);
-
-  useEffect(() => {
-    if (wasListeningRef.current && !isSpeechListening) {
-      const text = latestTranscriptRef.current.trim();
-      if (text) {
-        shouldScrollToBottomRef.current = true;
-        onSendMessage(text);
-      }
-    }
-    wasListeningRef.current = isSpeechListening;
-  }, [isSpeechListening, onSendMessage]);
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -414,90 +361,8 @@ export default function ChatView({
         )}
 
         <form onSubmit={handleSubmit} className="max-w-4xl mx-auto relative group">
-          {isSpeechListening && (
-            <div className="absolute left-1/2 -translate-x-1/2 -top-16 bg-slate-900/90 backdrop-blur text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 animate-bounce border border-slate-700/50 z-50 text-xs md:text-sm max-w-[90%] whitespace-nowrap overflow-hidden">
-              <div className="flex gap-0.5 items-end h-3 w-4 shrink-0">
-                <div className="w-0.5 bg-emerald-400 rounded-full animate-pulse h-1"></div>
-                <div className="w-0.5 bg-emerald-400 rounded-full animate-pulse h-3"></div>
-                <div className="w-0.5 bg-emerald-400 rounded-full animate-pulse h-2"></div>
-                <div className="w-0.5 bg-emerald-400 rounded-full animate-pulse h-1.5"></div>
-              </div>
-              <div className="truncate font-medium max-w-[240px]">
-                {interimTranscript || transcript || 'Đang nghe...'}
-              </div>
-            </div>
-          )}
-
           <div className="absolute -inset-1 bg-gradient-to-r from-premium-start/20 to-premium-end/20 rounded-[2rem] blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500"></div>
-          <div className="relative bg-white rounded-[1.5rem] shadow-2xl border border-outline/50 p-1.5 md:p-2 pl-3 md:pl-4 pr-2 flex items-center gap-2 md:gap-3">
-            {/* Mic button */}
-            {!hasSpeechPermission ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  const ok = await checkMicrophonePermission();
-                  if (ok) {
-                    setAlertConfig({
-                      isOpen: true,
-                      type: 'success',
-                      title: 'Đã cấp quyền',
-                      message: 'Đã kích hoạt micro thành công! Bây giờ bạn có thể nhấn giữ nút để nói.',
-                    });
-                  }
-                }}
-                title="Nhấp để kích hoạt micro"
-                className="relative w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 hover:bg-rose-50 group shrink-0 focus:outline-none"
-              >
-                <span className="material-symbols-outlined text-rose-500 text-[20px] md:text-[24px]">mic</span>
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full"></span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  if (balance < chatCost) {
-                    setAlertConfig({
-                      isOpen: true,
-                      type: 'error',
-                      title: 'Không đủ số dư',
-                      message: 'Không đủ Linh thạch/Coin để gửi tin nhắn.',
-                    });
-                    return;
-                  }
-                  startSpeechListening(persona.learning_language);
-                }}
-                onMouseUp={() => stopSpeechListening()}
-                onMouseLeave={() => stopSpeechListening()}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  if (balance < chatCost) {
-                    setAlertConfig({
-                      isOpen: true,
-                      type: 'error',
-                      title: 'Không đủ số dư',
-                      message: 'Không đủ Linh thạch/Coin để gửi tin nhắn.',
-                    });
-                    return;
-                  }
-                  startSpeechListening(persona.learning_language);
-                }}
-                onTouchEnd={() => stopSpeechListening()}
-                className={`relative w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 group shrink-0 focus:outline-none select-none touch-none ${
-                  isSpeechListening 
-                    ? 'bg-emerald-500 text-white shadow-lg scale-110' 
-                    : 'hover:bg-hover-bg text-on-surface-variant hover:text-primary'
-                }`}
-              >
-                <span className={`material-symbols-outlined text-[20px] md:text-[24px] ${isSpeechListening ? 'text-white' : 'text-on-surface-variant group-hover:text-primary'}`}>
-                  {isSpeechListening ? 'graphic_eq' : 'mic'}
-                </span>
-              </button>
-            )}
-
-            <div className="h-6 w-[1px] bg-outline shrink-0"></div>
-
+          <div className="relative bg-white rounded-[1.5rem] shadow-2xl border border-outline/50 p-1.5 md:p-2 pl-4 md:pl-5 pr-2 flex items-center gap-2 md:gap-3">
             <input
               type="text"
               value={inputValue}
@@ -535,14 +400,6 @@ export default function ChatView({
         sadLevel={sadLevel}
         onDeletePersona={onDeletePersona}
         currentEmotionEmoji={currentEmotionPreset.emoji}
-      />
-
-      <AlertModal
-        isOpen={alertConfig.isOpen}
-        type={alertConfig.type}
-        title={alertConfig.title}
-        message={alertConfig.message}
-        onClose={() => setAlertConfig(prev => ({ ...prev, isOpen: false }))}
       />
     </div>
   );
