@@ -60,8 +60,8 @@ const AI_TECH = [
   },
   {
     icon: "graphic_eq",
-    name: "Azure Speech",
-    role: "Chấm phát âm, chuyển văn bản thành giọng nói",
+    name: "Edge-TTS",
+    role: "Chuyển văn bản thành giọng nói tự nhiên",
   },
   {
     icon: "image",

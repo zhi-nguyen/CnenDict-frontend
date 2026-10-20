@@ -146,7 +146,6 @@ src/
 │   ├── useSmartQueue.ts              #    Async task queue manager
 │   ├── useAudioRecording.ts          #    MediaRecorder abstraction
 │   ├── usePronunciationScorer.ts     #    AI scoring orchestration
-│   ├── useAzureSpeech.ts             #    Azure Speech SDK integration
 │   ├── useHanziDetails.ts            #    Hanzi data fetching
 │   ├── useHanVietSentence.ts         #    Han-Viet sentence mapping
 │   ├── useHandwritingRecognition.ts  #    Handwriting recognition
@@ -418,7 +417,6 @@ See [`proxy.ts`](src/lib/api/proxy.ts) for details.
 | `useHanziDetails` | High-performance stroke data fetching and cache middleware |
 | `useHanVietSentence` | Character-by-character Sino-Vietnamese transcription helper |
 | `useAudioRecording` | Low-overhead MediaRecorder state and compression |
-| `useAzureSpeech` | Azure Speech SDK for real-time speech recognition |
 | `usePronunciationScorer` | Unified scoring and evaluation coordinator |
 | `useNotificationWebSocket` | Isolated socket channel strictly for push notifications |
 | `useHandwritingRecognition` | Handwriting input recognition for Chinese characters |
@@ -498,7 +496,6 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID=...
 | `@tanstack/react-query` ^5.101 | Async state management & data fetching |
 | `axios` ^1.16 | Promise-based HTTP client |
 | `firebase` ^12.15 | Firebase Client SDK |
-| `microsoft-cognitiveservices-speech-sdk` ^1.50 | Azure Speech recognition SDK |
 | `hanzi-writer` ^3.7 | Interactive Chinese character stroke ordering |
 | `hanzilookup-js` ^1.0 | Chinese handwriting recognition |
 | `recharts` ^3.8 | Modern charting elements |
