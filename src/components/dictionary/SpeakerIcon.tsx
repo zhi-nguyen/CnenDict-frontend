@@ -31,7 +31,7 @@ export default function SpeakerIcon({
     e.stopPropagation();
     e.preventDefault();
     
-    const voice = useSettingsStore.getState().getVoiceName(lang);
+    const voice = useSettingsStore.getState().getVoiceName('zh');
     let url = '';
     if (audioUrl) {
       // If it starts with /api or http, use it. Otherwise append host if needed.

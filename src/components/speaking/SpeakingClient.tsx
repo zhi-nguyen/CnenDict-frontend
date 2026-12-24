@@ -2,7 +2,6 @@
 
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { useSmartQueue } from '@/hooks/useSmartQueue';
-import { useSpellCheck } from '@/hooks/useSpellCheck';
 import { useAudioRecording } from '@/hooks/useAudioRecording';
 import SmartQueueStatus from '@/components/SmartQueueStatus';
 import { QUEUE_STRATEGIES } from '@/constants/queueStrategies';
@@ -19,14 +18,12 @@ import { getAudioDurationLimit } from '@/lib/subscriptionUtils';
 
 /**
  * Speaking page orchestrator.
- * Composes audio recording, spellcheck, queue processing, and score display
- * into a unified pronunciation practice experience.
+ * Composes audio recording, queue processing, and score display
+ * into a unified Chinese pronunciation practice experience.
  */
 export default function SpeakingClient() {
   const queue = useSmartQueue();
-  const params = useParams();
-  const language = ((params?.lang as string) || 'zh') as 'en' | 'zh';
-  const spellCheck = useSpellCheck();
+  const language: 'zh' = 'zh';
 
   // ── Subscription Usage & Rate Limiting ──
   const { usageData, fetchUsage, tier } = useSubscriptionStore();
@@ -73,20 +70,9 @@ export default function SpeakingClient() {
   const isBusy = queue.phase !== 'idle' && queue.phase !== 'completed' && queue.phase !== 'error';
   const showResult = queue.phase === 'completed' && queue.resultData;
 
-  // ── Spellcheck ──
-  const hasSpellErrors = spellCheck.result && !spellCheck.result.is_valid;
-
-  const handleCheckText = useCallback(async () => {
-    if (!targetText.trim() || isServiceUnavailable) return;
-    await spellCheck.checkText(targetText);
-  }, [targetText, spellCheck, isServiceUnavailable]);
-
   const handleTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setTargetText(e.target.value);
-    if (spellCheck.result) {
-      spellCheck.reset();
-    }
-  }, [spellCheck]);
+  }, []);
 
   // ── Audio Recording Hook ──
   const recording = useAudioRecording(
@@ -103,9 +89,9 @@ export default function SpeakingClient() {
   // ── Gesture Event Handlers ──
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
-    if (isBusy || isServiceUnavailable || hasSpellErrors) return;
+    if (isBusy || isServiceUnavailable) return;
     recording.startRecording();
-  }, [isBusy, isServiceUnavailable, hasSpellErrors, recording]);
+  }, [isBusy, isServiceUnavailable, recording]);
 
   const handleMouseUp = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -114,9 +100,9 @@ export default function SpeakingClient() {
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     e.preventDefault();
-    if (isBusy || isServiceUnavailable || hasSpellErrors) return;
+    if (isBusy || isServiceUnavailable) return;
     recording.startRecording();
-  }, [isBusy, isServiceUnavailable, hasSpellErrors, recording]);
+  }, [isBusy, isServiceUnavailable, recording]);
 
   const handleTouchEnd = useCallback((e: React.TouchEvent) => {
     e.preventDefault();
@@ -126,7 +112,6 @@ export default function SpeakingClient() {
   // ── Submit with confirmation ──
   const handleSubmitAudio = useCallback(() => {
     if (!recording.audioBlob || isServiceUnavailable) return;
-    if (hasSpellErrors) return;
 
     setConfirmConfig({
       isOpen: true,
@@ -143,7 +128,7 @@ export default function SpeakingClient() {
         }
       }
     });
-  }, [recording.audioBlob, language, targetText, queue, hasSpellErrors, recording, isServiceUnavailable]);
+  }, [recording.audioBlob, language, targetText, queue, recording, isServiceUnavailable]);
 
   return (
     <div className="w-full p-8 pb-16">
@@ -176,15 +161,11 @@ export default function SpeakingClient() {
           {/* ── Volume Limit Progress Bar ── */}
           {usageData && <UploadLimitBar usageData={usageData} />}
 
-          {/* Target Text + Check Text Button */}
+          {/* Target Text */}
           <TargetTextInput
-            language={language}
             targetText={targetText}
             onTextChange={handleTextChange}
-            spellCheck={spellCheck}
             isBusy={isBusy || isServiceUnavailable}
-            hasSpellErrors={hasSpellErrors}
-            onCheckText={handleCheckText}
           />
 
           {/* Waveform */}
@@ -200,7 +181,7 @@ export default function SpeakingClient() {
             isBusy={isBusy || isServiceUnavailable}
             isIdle={isIdle}
             audioBlob={recording.audioBlob}
-            hasSpellErrors={hasSpellErrors}
+            hasSpellErrors={false}
             isPlayingPlayback={recording.isPlayingPlayback}
             targetText={targetText}
             language={language}
@@ -216,21 +197,13 @@ export default function SpeakingClient() {
             isAuthLoading={queue.isAuthLoading}
           />
 
-          {/* Spell Error Warning */}
-          {hasSpellErrors && (
-            <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl animate-fade-in">
-              <span className="material-symbols-outlined text-red-500 text-lg">warning</span>
-              <p className="text-xs font-semibold text-red-600">
-                Hãy sửa lỗi chính tả trước khi ghi âm hoặc tải file lên
-              </p>
-            </div>
-          )}
+          {/* Spell Error Warning removed with English spellcheck */}
         </div>
 
         {/* ── Smart Queue Status ── */}
         <SmartQueueStatus
           phase={queue.phase}
-          strategy={language === 'en' ? QUEUE_STRATEGIES.speaking_en : QUEUE_STRATEGIES.speaking_zh}
+          strategy={QUEUE_STRATEGIES.speaking_zh}
           onRetry={queue.retry}
           errorMessage={queue.errorMessage}
           errorType={queue.errorType}

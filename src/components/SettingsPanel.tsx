@@ -15,27 +15,26 @@ import {
 } from '@/store/useSettingsStore';
 
 // ── Tiny test-play helper ────────────────────────────────────────────────────
-function playTestVoice(lang: 'zh' | 'en', voiceName: string) {
-  const sampleText = lang === 'zh' ? '你好，欢迎使用。' : 'Hello, welcome!';
+function playTestVoice(voiceName: string) {
+  const sampleText = '你好，欢迎使用。';
 
   if (voiceName === 'browser_base') {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(sampleText);
-      utterance.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
+      utterance.lang = 'zh-CN';
       window.speechSynthesis.speak(utterance);
     }
     return;
   }
 
-  const url = `/api/tts?text=${encodeURIComponent(sampleText)}&lang=${lang}&voice=${encodeURIComponent(voiceName)}`;
+  const url = `/api/tts?text=${encodeURIComponent(sampleText)}&lang=zh&voice=${encodeURIComponent(voiceName)}`;
   const audio = new Audio(url);
   audio.play().catch(console.error);
 }
 
 // ── Voice Radio Group ────────────────────────────────────────────────────────
 interface VoiceGroupProps {
-  lang: 'zh' | 'en';
   title: string;
   value: VoiceOption;
   onChange: (v: VoiceOption) => void;
@@ -43,9 +42,8 @@ interface VoiceGroupProps {
 
 const voiceOptions: VoiceOption[] = ['female_neural', 'male_neural', 'browser_base'];
 
-function VoiceGroup({ lang, title, value, onChange }: VoiceGroupProps) {
-  const labels = VOICE_LABELS[lang];
-  const { getVoiceName } = useSettingsStore();
+function VoiceGroup({ title, value, onChange }: VoiceGroupProps) {
+  const labels = VOICE_LABELS.zh;
 
   return (
     <div className="space-y-2">
@@ -64,7 +62,7 @@ function VoiceGroup({ lang, title, value, onChange }: VoiceGroupProps) {
             >
               <input
                 type="radio"
-                name={`voice-${lang}`}
+                name="voice-zh"
                 value={opt}
                 checked={isActive}
                 onChange={() => onChange(opt)}
@@ -79,20 +77,13 @@ function VoiceGroup({ lang, title, value, onChange }: VoiceGroupProps) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  // Use selected voice name for test
-                  const { getVoiceName: gv } = useSettingsStore.getState();
-                  // For test, we play with the option's mapped voice, not current selection
                   const testVoice =
                     opt === 'browser_base'
                       ? 'browser_base'
-                      : lang === 'zh'
-                        ? opt === 'female_neural'
-                          ? 'zh-CN-XiaoxiaoNeural'
-                          : 'zh-CN-YunxiNeural'
-                        : opt === 'female_neural'
-                          ? 'en-US-AriaNeural'
-                          : 'en-US-GuyNeural';
-                  playTestVoice(lang, testVoice);
+                      : opt === 'female_neural'
+                        ? 'zh-CN-XiaoxiaoNeural'
+                        : 'zh-CN-YunxiNeural';
+                  playTestVoice(testVoice);
                 }}
                 className="p-1.5 rounded-lg hover:bg-hover-bg text-secondary hover:text-primary transition-colors"
                 title="Nghe thử"
@@ -115,11 +106,9 @@ export default function SettingsPanel() {
   const { isSettingsOpen, setSettingsOpen } = useUIStore();
   const {
     voiceZh,
-    voiceEn,
     examSpeed,
     examVolume,
     setVoiceZh,
-    setVoiceEn,
     setExamSpeed,
     setExamVolume,
   } = useSettingsStore();
@@ -179,19 +168,9 @@ export default function SettingsPanel() {
 
             <div className="space-y-5 bg-hover-bg/50 rounded-2xl p-4">
               <VoiceGroup
-                lang="zh"
                 title="Giọng đọc Tiếng Trung"
                 value={voiceZh}
                 onChange={setVoiceZh}
-              />
-
-              <div className="border-t border-outline" />
-
-              <VoiceGroup
-                lang="en"
-                title="Giọng đọc Tiếng Anh"
-                value={voiceEn}
-                onChange={setVoiceEn}
               />
             </div>
           </section>

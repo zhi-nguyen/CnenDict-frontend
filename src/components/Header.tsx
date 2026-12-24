@@ -27,15 +27,6 @@ export default function Header() {
   const toggleSidebar = useUIStore((state) => state.toggleSidebar);
   const { isAuthenticated, user, logout, checkAuth } = useAuthStore();
 
-  const switchLanguage = (newLang: string) => {
-    if (typeof window !== 'undefined') {
-      // Force a full page reload and kick back to Dashboard (or Homepage if guest)
-      // to avoid displaying mismatched target language data.
-      const targetUrl = isAuthenticated ? `/${newLang}/dashboard` : `/${newLang}`;
-      window.location.href = targetUrl;
-    }
-  };
-
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -93,42 +84,18 @@ export default function Header() {
 
       {/* Right Actions section */}
       <div className="flex items-center space-x-2 md:space-x-4 ml-2 md:ml-6">
-        {/* Language Toggle */}
-        <div className="flex bg-hover-bg rounded-full p-1 border border-outline shrink-0">
-          <button
-            onClick={() => switchLanguage('zh')}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1 ${language === 'zh'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-secondary hover:text-primary'
-              }`}
-          >
-            <span>🇨🇳</span>
-            <span className="hidden sm:inline">Trung</span>
-          </button>
-          <button
-            onClick={() => switchLanguage('en')}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1 ${language === 'en'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-secondary hover:text-primary'
-              }`}
-          >
-            <span>🇬🇧</span>
-            <span className="hidden sm:inline">Anh</span>
-          </button>
-        </div>
-
         {/* Level Badge */}
-        {isMounted && isAuthenticated && user?.levels?.[language as 'zh' | 'en'] && (
+        {isMounted && isAuthenticated && user?.levels?.zh && (
           <div 
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-outline hover:bg-hover-bg cursor-pointer transition-colors"
-            title={`Kinh nghiệm: ${user.levels[language as 'zh' | 'en'].current_exp}/${user.levels[language as 'zh' | 'en'].exp_required} EXP`}
+            title={`Kinh nghiệm: ${user.levels.zh.current_exp}/${user.levels.zh.exp_required} EXP`}
             id="header-level-badge"
           >
             <span className="material-symbols-outlined filled text-[18px] text-amber-500 select-none">
               star
             </span>
             <span className="font-bold text-sm text-primary">
-              Cấp {user.levels[language as 'zh' | 'en'].level}
+              Cấp {user.levels.zh.level}
             </span>
           </div>
         )}
@@ -233,37 +200,6 @@ export default function Header() {
                       </div>
                       <div className="text-[10px] text-secondary mt-1">
                         Paid: {wallets?.zh?.paid ?? 0} | Free: {wallets?.zh?.free ?? 0}
-                      </div>
-                    </div>
-
-                    {/* Coin Section */}
-                    <div className="px-4 py-2 border-b border-outline/50 mb-1">
-                      <div className="flex items-center justify-between text-[10px] font-bold text-secondary uppercase tracking-wider">
-                        <div className="flex items-center gap-1.5">
-                          <span>🪙</span>
-                          <span>Coin (EN)</span>
-                        </div>
-                        {user.levels?.en && (
-                          <span className="text-[#6366F1] font-black normal-case">
-                            Cấp {user.levels.en.level}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center justify-between mt-1">
-                        <span className="text-xl font-black text-primary leading-none">
-                          {wallets?.en?.total ?? 0}
-                        </span>
-                        <Link
-                          href={`/${language}/profile?tab=subs&subtab=coins`}
-                          onClick={() => setIsDropdownOpen(false)}
-                          className="w-6 h-6 rounded-md bg-hover-bg border border-outline hover:bg-outline/20 flex items-center justify-center transition-colors text-primary font-bold text-sm focus:outline-none"
-                          title="Nạp Coin"
-                        >
-                          +
-                        </Link>
-                      </div>
-                      <div className="text-[10px] text-secondary mt-1">
-                        Paid: {wallets?.en?.paid ?? 0} | Free: {wallets?.en?.free ?? 0}
                       </div>
                     </div>
 

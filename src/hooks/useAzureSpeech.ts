@@ -143,7 +143,7 @@ export function useAzureSpeech(): UseAzureSpeechReturn {
       speechConfig.outputFormat = sdk.OutputFormat.Detailed;
       
       // Auto Language Identification Configuration
-      const targetLang = learningLanguage === 'en' ? 'en-US' : 'zh-CN';
+      const targetLang = 'zh-CN';
       const autoDetectConfig = sdk.AutoDetectSourceLanguageConfig.fromLanguages(['vi-VN', targetLang]);
       
       const audioConfig = sdk.AudioConfig.fromDefaultMicrophoneInput();

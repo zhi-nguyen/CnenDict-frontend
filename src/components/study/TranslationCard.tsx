@@ -199,7 +199,7 @@ export default function TranslationCard({
         <ReportModal
           isOpen={isReportModalOpen}
           onClose={() => setIsReportModalOpen(false)}
-          contentType={lang === 'en' ? 'en_example' : 'zh_example'}
+          contentType="zh_example"
           objectId={sentenceId}
           defaultReportType="translation"
           title="Báo cáo lỗi bản dịch"

@@ -6,7 +6,6 @@ import { Exam } from '@/types/exam';
 import { getAllSavedExamIds, clearExamState, loadExamState, ExamState } from '@/lib/examState';
 import { useRouter, useParams } from 'next/navigation';
 import ExamListZh from './components/ExamListZh';
-import ExamListEn from './components/ExamListEn';
 import ExamListSkeleton from './components/ExamListSkeleton';
 
 interface ExamListClientProps {
@@ -150,22 +149,8 @@ export default function ExamListClient({ initialExams }: ExamListClientProps) {
     );
   }
 
-  // Branch UI based on language
-  if (language === 'zh') {
-    return (
-      <ExamListZh
-        groupedData={groupedData}
-        activeSubLevels={activeSubLevels}
-        setActiveSubLevels={setActiveSubLevels}
-        examStates={examStates}
-        language={language}
-        handleStartOver={handleStartOver}
-      />
-    );
-  }
-
   return (
-    <ExamListEn
+    <ExamListZh
       groupedData={groupedData}
       activeSubLevels={activeSubLevels}
       setActiveSubLevels={setActiveSubLevels}

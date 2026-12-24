@@ -140,14 +140,3 @@ export const VOICE_PRESETS_CLIENT: Record<string, { voice: string; rate: string;
   sulking: { voice: 'zh-CN-XiaoxiaoNeural', rate: '-10%', volume: '-10%' },
   angry: { voice: 'zh-CN-XiaoxiaoNeural', rate: '+20%', volume: '+25%' },
 };
-
-export const VOICE_PRESETS_CLIENT_EN: Record<string, { voice: string; rate: string; volume: string }> = {
-  neutral: { voice: 'en-US-JennyNeural', rate: '+0%', volume: '+0%' },
-  happy: { voice: 'en-US-JennyNeural', rate: '+5%', volume: '+5%' },
-  excited: { voice: 'en-US-JennyNeural', rate: '+10%', volume: '+10%' },
-  cheerful: { voice: 'en-US-JennyNeural', rate: '+5%', volume: '+5%' },
-  strict: { voice: 'en-US-JennyNeural', rate: '-2%', volume: '+5%' },
-  concerned: { voice: 'en-US-JennyNeural', rate: '-2%', volume: '-10%' },
-  sulking: { voice: 'en-US-JennyNeural', rate: '-5%', volume: '-5%' },
-  angry: { voice: 'en-US-JennyNeural', rate: '+10%', volume: '+15%' },
-};

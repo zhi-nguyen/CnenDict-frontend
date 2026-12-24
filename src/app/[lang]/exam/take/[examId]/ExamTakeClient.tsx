@@ -3,7 +3,6 @@
 import React from 'react';
 import { useExamSession } from './hooks/useExamSession';
 import ExamTakeZh from './components/ExamTakeZh';
-import ExamTakeEn from './components/ExamTakeEn';
 import ExamResultView from './components/ExamResultView';
 import { useSettingsStore } from '@/store/useSettingsStore';
 
@@ -46,52 +45,8 @@ export default function ExamTakeClient() {
     );
   }
 
-  // Branch UI layout by language parameter
-  if (session.language === 'zh') {
-    return (
-      <ExamTakeZh
-        exam={session.exam}
-        answers={session.answers}
-        setAnswers={session.setAnswers}
-        isSubmitted={session.isSubmitted}
-        score={session.score}
-        timeRemaining={session.timeRemaining}
-        audioRef={session.audioRef}
-        segmentAudioRef={session.segmentAudioRef}
-        isMainAudioPlaying={session.isMainAudioPlaying}
-        activeSegmentId={session.activeSegmentId}
-        mainAudioCurrentTime={session.mainAudioCurrentTime}
-        setMainAudioCurrentTime={session.setMainAudioCurrentTime}
-        isQuestionListOpen={session.isQuestionListOpen}
-        setIsQuestionListOpen={session.setIsQuestionListOpen}
-        isGlobalReportModalOpen={session.isGlobalReportModalOpen}
-        setIsGlobalReportModalOpen={session.setIsGlobalReportModalOpen}
-        reportQuestionDbId={session.reportQuestionDbId}
-        modalConfig={session.modalConfig}
-        setModalConfig={session.setModalConfig}
-        activeSection={session.activeSection}
-        showReadingSidebarButton={session.showReadingSidebarButton}
-        isReadingDrawerOpen={session.isReadingDrawerOpen}
-        setIsReadingDrawerOpen={session.setIsReadingDrawerOpen}
-        lightboxImage={session.lightboxImage}
-        setLightboxImage={session.setLightboxImage}
-        lightboxZoom={session.lightboxZoom}
-        setLightboxZoom={session.setLightboxZoom}
-        handleOptionSelect={session.handleOptionSelect}
-        handleSubmit={session.handleSubmit}
-        handleReportQuestion={session.handleReportQuestion}
-        handleLeave={session.handleLeave}
-        handlePlayMainAudio={session.handlePlayMainAudio}
-        handlePauseMainAudio={session.handlePauseMainAudio}
-        playSegmentAudio={session.playSegmentAudio}
-        stopSegmentAudio={session.stopSegmentAudio}
-        formatTime={session.formatTime}
-      />
-    );
-  }
-
   return (
-    <ExamTakeEn
+    <ExamTakeZh
       exam={session.exam}
       answers={session.answers}
       setAnswers={session.setAnswers}

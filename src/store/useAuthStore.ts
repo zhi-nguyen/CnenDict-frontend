@@ -13,7 +13,6 @@ export interface LevelProgress {
 
 export interface UserLevels {
   zh: LevelProgress;
-  en: LevelProgress;
 }
 
 export interface User {

@@ -444,7 +444,7 @@ export default function AIChatPage() {
   const handleSendMessage = async (text: string) => {
     if (!text || isSending || !isConnected || !activePersona) return;
 
-    const coinLang = activePersona.learning_language === 'en' ? 'en' : 'zh';
+    const coinLang: 'zh' = 'zh';
     const cost = useCoinStore.getState().config?.chat_message_cost ?? 1;
 
     // 1. Snapshot state

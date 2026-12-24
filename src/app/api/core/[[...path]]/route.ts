@@ -4,7 +4,14 @@ import { handleProxy } from '@/lib/api/proxy';
 const GATEWAY_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost';
 
 function shouldMockMediaImage(request: NextRequest): boolean {
-  return request.nextUrl.pathname.startsWith('/api/core/media/image');
+  // Only mock GET word-image lookups (auto-gen is disabled); never block
+  // POST /api/core/media/image/community/upload/ or /report/.
+  const pathname = request.nextUrl.pathname;
+  return (
+    request.method === 'GET' &&
+    pathname.startsWith('/api/core/media/image/') &&
+    !pathname.includes('/community/')
+  );
 }
 
 export async function GET(request: NextRequest) {
