@@ -10,7 +10,7 @@ import AlertModal from '@/components/AlertModal';
 interface ReportModalProps {
   isOpen: boolean;
   onClose: () => void;
-  contentType: 'zh_word' | 'en_word' | 'zh_example' | 'en_example' | 'exam_question' | 'exam_option';
+  contentType: 'zh_word' | 'zh_example' | 'exam_question' | 'exam_option';
   objectId: string;
   defaultReportType?: 'image' | 'translation' | 'pinyin' | 'example' | 'exam_question' | 'audio' | 'other';
   title?: string;
@@ -28,9 +28,7 @@ const REPORT_TYPE_LABELS: Record<string, string> = {
 
 const CONTENT_TYPE_LABELS: Record<string, string> = {
   zh_word: 'Từ vựng tiếng Trung',
-  en_word: 'Từ vựng tiếng Anh',
   zh_example: 'Ví dụ tiếng Trung',
-  en_example: 'Ví dụ tiếng Anh',
   exam_question: 'Câu hỏi đề thi',
   exam_option: 'Đáp án đề thi',
 };
@@ -81,10 +79,7 @@ export default function ReportModal({
     switch (contentType) {
       case 'zh_word':
         return ['translation', 'image', 'pinyin', 'audio', 'other'];
-      case 'en_word':
-        return ['translation', 'image', 'pinyin', 'audio', 'other'];
       case 'zh_example':
-      case 'en_example':
         return ['example', 'translation', 'audio', 'other'];
       case 'exam_question':
         return ['exam_question', 'image', 'audio', 'other'];

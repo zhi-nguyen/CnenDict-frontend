@@ -9,7 +9,6 @@ export interface WalletBalance {
 
 export interface AllWalletBalances {
   zh: WalletBalance;
-  en: WalletBalance;
 }
 
 export interface CoinConfig {
@@ -20,8 +19,6 @@ export interface CoinConfig {
   chat_message_cost: number;
   writing_base_cost_zh: number;
   writing_increment_cost_zh: number;
-  writing_base_cost_en: number;
-  writing_increment_cost_en: number;
   pdf_normal_export_cost: number;
   pdf_stroke_export_cost: number;
   coin_price_vnd: number;
@@ -80,7 +77,7 @@ export async function getCoinConfig(): Promise<CoinConfig> {
   return response.data;
 }
 
-export async function initiateCoinPurchase(lang: 'zh' | 'en', coinAmount: number): Promise<CoinPurchaseResponse> {
+export async function initiateCoinPurchase(lang: 'zh', coinAmount: number): Promise<CoinPurchaseResponse> {
   const response = await apiClient.post('/gamification/wallet/purchase/', { lang, coin_amount: coinAmount });
   return response.data;
 }
@@ -109,8 +106,6 @@ export interface TierCoinConfig {
   chat_message_cost: number;
   writing_base_cost_zh: number;
   writing_increment_cost_zh: number;
-  writing_base_cost_en: number;
-  writing_increment_cost_en: number;
   pdf_normal_export_cost: number;
   pdf_stroke_export_cost: number;
 }
@@ -167,7 +162,7 @@ export async function getShopItems(): Promise<ShopItem[]> {
 
 export async function purchaseShopItem(
   rewardItemId: string,
-  lang: 'zh' | 'en',
+  lang: 'zh',
   paymentMethod: 'free' | 'paid' | 'shop'
 ): Promise<PurchaseShopItemResponse> {
   const response = await apiClient.post('/gamification/shop/purchase/', {

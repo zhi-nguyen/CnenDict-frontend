@@ -21,8 +21,8 @@ export default function WritingPage() {
 
   const tier = useSubscriptionStore((state) => state.tier);
   const { wallets, config: coinConfig, fetchWalletBalances, fetchCoinConfig } = useCoinStore();
-  const balance = language === 'zh' ? wallets.zh.total : wallets.en.total;
-  const langName = language === 'zh' ? 'Linh Thạch' : 'Coin';
+  const balance = wallets.zh.total;
+  const langName = 'Linh Thạch';
 
   const [text, setText] = useState('');
   const [isChecking, setIsChecking] = useState(false);
@@ -123,12 +123,8 @@ export default function WritingPage() {
     if (currentLength === 0) return 0;
     if (tier && tier !== 'Free') return 0; // VIP is free
 
-    const baseCost = language === 'zh'
-      ? (coinConfig?.writing_base_cost_zh ?? 1)
-      : (coinConfig?.writing_base_cost_en ?? 1);
-    const incrementCost = language === 'zh'
-      ? (coinConfig?.writing_increment_cost_zh ?? 1)
-      : (coinConfig?.writing_increment_cost_en ?? 1);
+    const baseCost = coinConfig?.writing_base_cost_zh ?? 1;
+    const incrementCost = coinConfig?.writing_increment_cost_zh ?? 1;
 
     if (currentLength < 50) return baseCost;
     return baseCost + (Math.floor((currentLength - 50) / 50) + 1) * incrementCost;

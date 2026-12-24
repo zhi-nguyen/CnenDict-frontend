@@ -179,11 +179,10 @@ export default function ShopPage() {
   const shopQuotaLabel = lang === 'zh' ? 'Thần thạch' : 'Đá quý';
 
   useEffect(() => {
+    // Cho phép Guest xem catalog cửa hàng, chỉ fetch ví khi đã đăng nhập
+    fetchShopItems();
     if (isAuthenticated) {
       fetchWalletBalances(true);
-      fetchShopItems();
-    } else {
-      router.push(`/${lang}/dashboard`);
     }
   }, [isAuthenticated, lang]);
 
@@ -200,11 +199,16 @@ export default function ShopPage() {
     return [];
   };
 
-  // Trích xuất số dư ví hiện tại theo ngôn ngữ
-  const balance = wallets[lang] || { free: 0, paid: 0, shop: 0, total: 0 };
+  // Trích xuất số dư ví hiện tại (Linh Thạch)
+  const balance = wallets.zh || { free: 0, paid: 0, shop: 0, total: 0 };
 
   // Nhấn mua vật phẩm
   const handleBuyClick = (item: ShopItem, defaultMethod?: 'free' | 'paid' | 'shop') => {
+    // Chặn Guest: yêu cầu đăng nhập để mua
+    if (!isAuthenticated) {
+      showAlert('info', 'Yêu cầu đăng nhập', 'Bạn cần đăng nhập để mua vật phẩm trong cửa hàng.');
+      return;
+    }
     setConfirmItem(item);
 
     // Đặt method mặc định dựa theo Tab và rarity
@@ -251,7 +255,7 @@ export default function ShopPage() {
     setShowSplitWarning(false);
 
     try {
-      const res = await purchaseShopItem(confirmItem.id, lang, method);
+      const res = await purchaseShopItem(confirmItem.id, 'zh', method);
 
       // Kích hoạt pháo hoa confetti
       setConfettiActive(false);
@@ -299,7 +303,7 @@ export default function ShopPage() {
   const handleGenerateQR = async () => {
     setIsGeneratingQR(true);
     try {
-      const data = await initiateCoinPurchase(lang, topUpAmount);
+      const data = await initiateCoinPurchase('zh', topUpAmount);
       setQrData(data);
     } catch (err) {
       console.error(err);

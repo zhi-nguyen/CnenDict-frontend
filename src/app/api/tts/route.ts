@@ -2,21 +2,20 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-const TTS_SERVICE_URL = process.env.TTS_SERVICE_URL || 'http://localhost:8002';
+const GATEWAY_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const text = searchParams.get('text');
-    const lang = searchParams.get('lang') || 'zh';
     const voice = searchParams.get('voice');
 
     if (!text) {
       return NextResponse.json({ detail: 'Text parameter is required' }, { status: 400 });
     }
 
-    // Build the target microservice URL
-    let targetUrl = `${TTS_SERVICE_URL}/api/v1/tts?text=${encodeURIComponent(text.trim())}&lang=${lang}`;
+    // Route through the unified Django monolith TTS endpoint (replaces standalone :8002 service)
+    let targetUrl = `${GATEWAY_URL}/api/core/media/tts/stream/?text=${encodeURIComponent(text.trim())}&lang=zh`;
     if (voice) {
       targetUrl += `&voice=${encodeURIComponent(voice)}`;
     }

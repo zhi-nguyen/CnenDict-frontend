@@ -35,7 +35,7 @@ export default function DeepPracticeSpeakTab({
   const queue = useSmartQueue();
 
   const handlePlayTTS = () => {
-    playTTSWithClientCache(vocabulary, lang === 'en' ? 'en' : 'zh');
+    playTTSWithClientCache(vocabulary, 'zh');
   };
 
   const {
@@ -229,7 +229,7 @@ export default function DeepPracticeSpeakTab({
       <div className="mt-4 mb-4 max-w-sm mx-auto">
         <SmartQueueStatus
           phase={queue.phase}
-          strategy={lang === 'en' ? QUEUE_STRATEGIES.speaking_en : QUEUE_STRATEGIES.speaking_zh}
+          strategy={QUEUE_STRATEGIES.speaking_zh}
           onRetry={queue.retry}
           errorMessage={queue.errorMessage}
           errorType={queue.errorType}

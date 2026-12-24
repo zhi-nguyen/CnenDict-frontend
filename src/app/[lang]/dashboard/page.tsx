@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useGamificationStore } from '@/store/useGamificationStore';
 import DailyTargetCard from '@/components/dashboard/DailyTargetCard';
@@ -11,8 +10,7 @@ import LevelCard from '@/components/dashboard/LevelCard';
 import WeeklyChart from '@/components/dashboard/WeeklyChart';
 
 export default function Dashboard() {
-  const params = useParams();
-  const language = (params?.lang as string) === 'en' ? 'en' : 'zh';
+  const language = 'zh' as const;
   const { user, isAuthenticated } = useAuthStore();
   const {
     currentStreak,

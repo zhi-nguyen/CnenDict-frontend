@@ -34,7 +34,7 @@ export default function SubscriptionHistoryTab() {
 
   const { wallets, config: coinConfig, fetchWalletBalances, fetchCoinConfig } = useCoinStore();
   const [activeSubTab, setActiveSubTab] = useState<'upgrade' | 'coins'>('upgrade');
-  const [selectedPurchaseLang, setSelectedPurchaseLang] = useState<'zh' | 'en'>('zh');
+  const [selectedPurchaseLang, setSelectedPurchaseLang] = useState<'zh'>('zh');
   const [selectedCoinAmount, setSelectedCoinAmount] = useState<number | 'custom'>(20);
   const [customCoinAmount, setCustomCoinAmount] = useState<string>('');
   const [isCoinPayment, setIsCoinPayment] = useState(false);
@@ -613,26 +613,6 @@ export default function SubscriptionHistoryTab() {
                   <span className="material-symbols-outlined text-sm font-bold">add</span>
                 </button>
               </div>
-
-              <div className="p-4 bg-white border border-outline rounded-xl flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] font-bold text-secondary uppercase tracking-wider">🪙 Coin (Anh-Việt)</p>
-                  <p className="text-2xl font-black text-primary mt-1">{wallets?.en?.total || 0}</p>
-                  <p className="text-[11px] text-secondary mt-1">
-                    Mua/Refill (Paid): <span className="font-bold text-primary">{wallets?.en?.paid || 0}</span> | Học (Free): <span className="font-bold text-primary">{wallets?.en?.free || 0}</span>
-                  </p>
-                </div>
-                <button
-                  onClick={() => {
-                    setSelectedPurchaseLang('en');
-                    document.getElementById('coin-purchase-section')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="w-8 h-8 rounded-full bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors"
-                  title="Nạp Coin"
-                >
-                  <span className="material-symbols-outlined text-sm font-bold">add</span>
-                </button>
-              </div>
             </div>
 
             <div className="mt-4 p-3 bg-primary/5 rounded-xl border border-primary/10 text-xs text-secondary leading-relaxed">
@@ -653,23 +633,9 @@ export default function SubscriptionHistoryTab() {
               <div className="flex gap-3">
                 <button
                   onClick={() => setSelectedPurchaseLang('zh')}
-                  className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                    selectedPurchaseLang === 'zh'
-                      ? 'border-primary bg-primary/[0.03] text-primary'
-                      : 'border-outline text-secondary hover:border-primary/50'
-                  }`}
+                  className="flex-1 py-3 px-4 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 transition-all border-primary bg-primary/[0.03] text-primary"
                 >
                   <span className="text-base">🇨🇳</span> 💎 Linh Thạch
-                </button>
-                <button
-                  onClick={() => setSelectedPurchaseLang('en')}
-                  className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                    selectedPurchaseLang === 'en'
-                      ? 'border-primary bg-primary/[0.03] text-primary'
-                      : 'border-outline text-secondary hover:border-primary/50'
-                  }`}
-                >
-                  <span className="text-base">🇬🇧</span> 🪙 Coin
                 </button>
               </div>
             </div>
@@ -691,7 +657,7 @@ export default function SubscriptionHistoryTab() {
                         : 'border-outline hover:border-primary/50 font-bold text-secondary'
                     }`}
                   >
-                    <p className="text-sm">+{preset} {selectedPurchaseLang === 'zh' ? 'Linh Thạch' : 'Coin'}</p>
+                    <p className="text-sm">+{preset} Linh Thạch</p>
                     <p className="text-[11px] text-secondary font-semibold mt-1">{(preset * (coinConfig?.coin_price_vnd || 500)).toLocaleString('vi-VN')} đ</p>
                   </button>
                 ))}

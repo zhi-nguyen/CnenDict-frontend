@@ -10,7 +10,7 @@ interface LevelProgressBarProps {
 export default function LevelProgressBar({ language }: LevelProgressBarProps) {
   const [isMounted, setIsMounted] = useState(false);
   const { user, isAuthenticated } = useAuthStore();
-  const levelData = user?.levels?.[language as 'zh' | 'en'];
+  const levelData = user?.levels?.zh;
 
   const prevDataRef = useRef<{ level: number; current_exp: number; total_exp: number } | null>(null);
 

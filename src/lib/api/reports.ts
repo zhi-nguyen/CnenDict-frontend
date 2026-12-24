@@ -2,7 +2,7 @@ import { djangoClient } from '@/lib/apiClient';
 
 export interface CreateReportPayload {
   report_type: 'image' | 'translation' | 'pinyin' | 'example' | 'exam_question' | 'audio' | 'other';
-  content_type: 'zh_word' | 'en_word' | 'zh_example' | 'en_example' | 'exam_question' | 'exam_option';
+  content_type: 'zh_word' | 'zh_example' | 'exam_question' | 'exam_option';
   object_id: string;
   reason?: string;
   suggested_correction?: string;

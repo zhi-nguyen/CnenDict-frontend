@@ -36,7 +36,7 @@ export const useAudioStore = create<AudioState>((set, get) => ({
         try {
           window.speechSynthesis.cancel();
           const utterance = new SpeechSynthesisUtterance(fallbackText || '');
-          utterance.lang = fallbackLang === 'zh' ? 'zh-CN' : 'en-US';
+          utterance.lang = 'zh-CN';
           utterance.onstart = () => {
             if (globalActiveKey === key) {
               set({ status: 'playing' });

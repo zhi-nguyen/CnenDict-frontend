@@ -114,11 +114,6 @@ export default function ProfileInfoTab({ user, tier, onUpdateProfile }: ProfileI
                   <span>🇨🇳 Cấp {user.levels.zh.level}</span>
                 </div>
               )}
-              {user.levels?.en && (
-                <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 dark:bg-indigo-950/20 dark:border-indigo-900/30 dark:text-indigo-400">
-                  <span>🇬🇧 Cấp {user.levels.en.level}</span>
-                </div>
-              )}
             </div>
           </div>
         </div>

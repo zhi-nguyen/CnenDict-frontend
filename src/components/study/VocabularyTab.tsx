@@ -3,7 +3,6 @@
 import React, { useRef } from 'react';
 import { useParams } from 'next/navigation';
 import WordCardZh from '@/components/WordCardZh';
-import WordCardEn from '@/components/WordCardEn';
 import PracticeHub from '@/components/PracticeHub';
 import TranslationCard from '@/components/study/TranslationCard';
 import { ZhWord } from '@/types/dictionary';
@@ -25,24 +24,14 @@ const truncateTranslation = (str: string, maxLen = 15) => {
   return str.length > maxLen ? str.substring(0, maxLen) + '...' : str;
 };
 
-const isLongSentence = (query: string, language: string): boolean => {
+const isLongSentence = (query: string): boolean => {
   const trimmed = query.trim();
-  if (language === 'zh') {
-    // Nếu chứa các ký tự dấu câu tiếng Trung hoặc khoảng trắng
-    if (/[\s。，、！？；：「」『』()（）[\]{}“”‘’'"]/.test(trimmed)) {
-      return true;
-    }
-    // Hoặc nếu độ dài chữ Hán > 4 (từ ghép thường <= 4 chữ)
-    return trimmed.length > 4;
-  } else {
-    // Cho tiếng Anh/Latin
-    if (/[.,\/#!$%\^&\*;:{}=\-_`~()?]/.test(trimmed)) {
-      return true;
-    }
-    // Hoặc nếu có nhiều hơn 2 từ (3 từ trở lên thì coi là câu)
-    const words = trimmed.split(/\s+/);
-    return words.length > 2;
+  // Nếu chứa các ký tự dấu câu tiếng Trung hoặc khoảng trắng
+  if (/[\s。，、！？；：「」『』()（）[\]{}“”‘’'"]/.test(trimmed)) {
+    return true;
   }
+  // Hoặc nếu độ dài chữ Hán > 4 (từ ghép thường <= 4 chữ)
+  return trimmed.length > 4;
 };
 
 /**
@@ -63,8 +52,7 @@ export default function VocabularyTab({
   onPracticeClick,
   onSelectWord,
 }: VocabularyTabProps) {
-  const params = useParams();
-  const language = (params?.lang as string) === 'en' ? 'en' : 'zh';
+  const language = 'zh';
 
   const hasExactWordMatch = wordResults.some(
     (w) => w.word.toLowerCase() === searchQuery.toLowerCase() || 
@@ -73,7 +61,7 @@ export default function VocabularyTab({
 
   const isSentenceQuery = !!(exactExampleMatch || translationResult) && 
                           !hasExactWordMatch && 
-                          (isLongSentence(searchQuery, language) || wordResults.length === 0);
+                          (isLongSentence(searchQuery) || wordResults.length === 0);
 
 
   // Helper to render the vocabulary list and details
@@ -103,20 +91,13 @@ export default function VocabularyTab({
                 >
                   <span className="text-base">{word.word}</span>
                   <span className={`text-xs font-mono font-medium ${isSelected ? 'text-white/80' : 'text-secondary'}`}>
-                    {language === 'zh' ? word.pinyin : (word as any).ipa}
+                    {word.pinyin}
                   </span>
-                  {language === 'zh' && word.hsk_level && (
+                  {word.hsk_level && (
                     <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${
                       isSelected ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary'
                     }`}>
                       HSK {word.hsk_level}
-                    </span>
-                  )}
-                  {language === 'en' && (word as any).cefr_level && (word as any).cefr_level !== '0' && (
-                    <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary'
-                    }`}>
-                      {(word as any).cefr_level}
                     </span>
                   )}
                   {word.translation_vi && (
@@ -130,11 +111,7 @@ export default function VocabularyTab({
           </div>
         </div>
         <div className="w-full">
-          {language === 'zh' ? (
-            <WordCardZh word={selectedWord} onPracticeClick={onPracticeClick} onCharClick={onSearch} />
-          ) : (
-            <WordCardEn word={selectedWord as any} onPracticeClick={onPracticeClick} />
-          )}
+          <WordCardZh word={selectedWord} onPracticeClick={onPracticeClick} onCharClick={onSearch} />
         </div>
       </div>
     );
