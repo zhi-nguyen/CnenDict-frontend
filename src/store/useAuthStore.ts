@@ -74,14 +74,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     try {
-      // 1. Sign out from Firebase
       await fbSignOut(firebaseAuth);
     } catch (e) {
       console.error('Firebase logout error', e);
     }
 
     try {
-      // 2. Sign out from Django backend by clearing cookies
       await axios.post('/api/auth/logout');
     } catch (e) {
       console.error('Django logout error', e);
@@ -94,10 +92,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (isAuthStateListenerSet) return;
     isAuthStateListenerSet = true;
 
-    // Set up Firebase auth state listener
     onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
       if (firebaseUser) {
-        // 1. Check if email is verified. If not, sign out immediately to prevent State Leak
+        // Sign out immediately if unverified to prevent auth state leakage
         if (!firebaseUser.emailVerified) {
           try {
             await fbSignOut(firebaseAuth);
@@ -109,10 +106,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
 
         try {
-          // 2. Force refresh the token to obtain the latest email_verified claim from server
+          // Force refresh token to read the latest email_verified claim
           const idToken = await firebaseUser.getIdToken(true);
           
-          // Send to Next.js BFF -> Django to verify and set secure cookies
           const { data } = await axios.post('/api/auth/firebase-login', { id_token: idToken });
           
           set({ 
@@ -125,7 +121,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           clearGuestId();
         } catch (e) {
           console.error('Failed to sync Firebase session with Django backend', e);
-          // If token exchange fails, reset state
           set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
         }
       } else {

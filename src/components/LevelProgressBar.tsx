@@ -53,21 +53,17 @@ export default function LevelProgressBar({ language }: LevelProgressBarProps) {
       setIsAnimating(true);
       setShowExplosion(false);
 
-      // 1. Fill progress bar to 100% first
       setDisplayPercent(100);
 
       const levelUpTimer = setTimeout(() => {
-        // 2. Trigger explosion at 100%
         setIsAnimating(false);
         setShowExplosion(true);
         setExplosionCoords({ percent: 100 });
 
-        // 3. Instantly reset progress bar to 0% (disable transition)
         setDisableTransition(true);
         setDisplayPercent(0);
 
         const resetTimer = setTimeout(() => {
-          // 4. Re-enable transition and animate to new target percentage
           setDisableTransition(false);
           setIsAnimating(true);
           setDisplayPercent(targetPercent);

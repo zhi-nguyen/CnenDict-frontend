@@ -56,7 +56,6 @@ export default function Dashboard() {
       <div className="p-6 md:p-8">
         <div className="max-w-6xl mx-auto space-y-8">
 
-          {/* Header */}
           <div>
             <h1 className="text-3xl font-lexend font-bold text-primary tracking-tight">
               Tổng quan học tập

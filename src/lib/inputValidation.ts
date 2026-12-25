@@ -7,15 +7,10 @@
  * that could freeze inference.
  */
 
-// ─── Regex Patterns ──────────────────────────────────────────────────────────
-// English: letters, spaces, and common punctuation (including single quote
-// for contractions like "don't", "I'm", "it's")
 const ENGLISH_PATTERN = /^[a-zA-Z\s.,?!'":;\-]+$/;
 
-// Chinese: CJK unified ideographs, spaces, and Chinese full-width punctuation
 const CHINESE_PATTERN = /^[\u4e00-\u9fa5\s，。？！、：；""''（）《》]+$/;
 
-// ─── Validation Results ──────────────────────────────────────────────────────
 export interface TextValidationResult {
   isValid: boolean;
   errorMessage: string | null;

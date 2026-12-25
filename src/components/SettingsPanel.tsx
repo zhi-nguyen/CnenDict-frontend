@@ -140,7 +140,6 @@ export default function SettingsPanel() {
         ref={panelRef}
         className="fixed right-0 top-0 h-full w-full max-w-[380px] bg-surface border-l border-outline z-[70] flex flex-col shadow-2xl animate-in slide-in-from-right duration-300"
       >
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-outline shrink-0">
           <div className="flex items-center gap-3">
             <span className="material-symbols-outlined text-primary" style={{ fontSize: 24 }}>settings</span>
@@ -159,7 +158,6 @@ export default function SettingsPanel() {
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 sidebar-scroll">
 
-          {/* ── Section 1: Cài Đặt Hệ Thống ─────────────────────────── */}
           <section>
             <div className="flex items-center gap-2 mb-4">
               <span className="material-symbols-outlined text-primary" style={{ fontSize: 20 }}>record_voice_over</span>
@@ -175,7 +173,6 @@ export default function SettingsPanel() {
             </div>
           </section>
 
-          {/* ── Section 2: Cài Đặt Bài Thi ───────────────────────────── */}
           <section>
             <div className="flex items-center gap-2 mb-4">
               <span className="material-symbols-outlined text-primary" style={{ fontSize: 20 }}>headphones</span>

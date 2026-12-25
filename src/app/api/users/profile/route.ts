@@ -32,17 +32,15 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    // 1. Trích xuất FormData từ Client gửi lên
     const clientFormData = await request.formData();
     
-    // 2. Lấy Access Token từ Header
     const authHeader = request.headers.get('Authorization') || '';
 
     if (!authHeader) {
       return NextResponse.json({ message: 'No authorization header' }, { status: 401 });
     }
 
-    // 3. Chuyển tiếp sang Django Backend (Bổ sung dấu / ở cuối URL)
+    // Trailing slash required by Django URL routing
     const headers: Record<string, string> = {
       'Authorization': authHeader,
       'Content-Type': 'multipart/form-data', 

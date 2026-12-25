@@ -9,8 +9,6 @@ import React from 'react';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { directVpsClient } from '@/lib/apiClient';
 
-// ── Etymology Helper ──────────────────────────────────────────────────────────
-
 const ETYMOLOGY_MAP: Readonly<Record<string, string>> = {
   '的': 'hình thanh',
   '欢': 'hình thanh',
@@ -43,8 +41,6 @@ const ETYMOLOGY_MAP: Readonly<Record<string, string>> = {
 export const getEtymology = (char: string): string =>
   ETYMOLOGY_MAP[char] || 'hình thanh';
 
-// ── Pinyin Syllable Set (lowercase, without tones) ────────────────────────────
-
 export const PINYIN_SYLLABLES = new Set([
   "a", "ai", "an", "ang", "ao", "ba", "bai", "ban", "bang", "bao", "bei", "ben", "beng", "bi", "bian", "biao", "bie", "bin", "bing", "bo", "bu",
   "ca", "cai", "can", "cang", "cao", "ce", "cen", "ceng", "cha", "chai", "chan", "chang", "chao", "che", "chen", "cheng", "chi", "chong", "chou",
@@ -71,8 +67,6 @@ export const PINYIN_SYLLABLES = new Set([
   "zhu", "zhua", "zhuai", "zhuan", "zhuang", "zhui", "zhun", "zhuo", "zi", "zong", "zou", "zu", "zuan", "zui", "zun", "zuo"
 ]);
 
-// ── Tone Removal ──────────────────────────────────────────────────────────────
-
 const TONE_MAP: Readonly<Record<string, string>> = {
   'ā': 'a', 'á': 'a', 'ǎ': 'a', 'à': 'a',
   'ē': 'e', 'é': 'e', 'ě': 'e', 'è': 'e',
@@ -84,8 +78,6 @@ const TONE_MAP: Readonly<Record<string, string>> = {
 
 export const removeTones = (str: string): string =>
   str.replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, c => TONE_MAP[c] || c);
-
-// ── Pinyin Syllable Splitter ──────────────────────────────────────────────────
 
 export const splitPinyin = (pinyin: string): string[] => {
   const cleanPinyin = pinyin.toLowerCase().replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü']/g, '');
@@ -116,8 +108,6 @@ export const splitPinyin = (pinyin: string): string[] => {
   return syllables;
 };
 
-// ── Chinese Character Detection ───────────────────────────────────────────────
-
 export const isChineseChar = (char: string): boolean => {
   try {
     return new RegExp('\\p{Unified_Ideograph}', 'u').test(char);
@@ -125,8 +115,6 @@ export const isChineseChar = (char: string): boolean => {
     return /[\u4e00-\u9fa5]/.test(char);
   }
 };
-
-// ── Clickable Hanzi Rendering ─────────────────────────────────────────────────
 
 export const renderClickableHanzi = (
   text: string,
@@ -154,8 +142,6 @@ export const renderClickableHanzi = (
     return React.createElement('span', { key: idx }, char);
   });
 };
-
-// ── TTS Browser Fallback ──────────────────────────────────────────────────────
 
 export const speakBrowserFallback = (text: string, _lang: 'zh' | 'en' = 'zh', onEnded?: () => void): void => {
   if ('speechSynthesis' in window) {
@@ -188,8 +174,6 @@ export const speakChinese = (text: string): void => {
   });
 };
 
-// ── Common Radical Name Map ───────────────────────────────────────────────────
-
 export const COMMON_RADICALS: Readonly<Record<string, string>> = {
   '白': 'BẠCH', '大': 'ĐẠI', '口': 'KHẨU', '人': 'NHÂN', '亻': 'NHÂN (đứng)', '女': 'NỮ', '子': 'TỬ',
   '宀': 'MIÊN', '山': 'SƠN', '水': 'THỦY', '氵': 'THỦY (ba chấm)', '木': 'MỘC', '火': 'HỎA',
@@ -199,14 +183,10 @@ export const COMMON_RADICALS: Readonly<Record<string, string>> = {
   '辵': 'SÁI', '辶': 'SÁI (quai xước)', '阝': 'ẤP/PHỤ', '艹': 'THẢO', '欠': 'KHIẾM',
 };
 
-// ── Common Hán Việt Map (for sentence reading) ───────────────────────────────
-
 export const COMMON_HAN_VIET: Readonly<Record<string, string>> = {
   '今': 'KIM', '天': 'THIÊN', '下': 'HẠ', '了': 'LIỄU', '很': 'NGẬN', '大': 'ĐẠI', '的': 'ĐÍCH', '雪': 'TUYẾT',
   '喜': 'HỶ', '欢': 'HOAN', '歡': 'HOAN', '我': 'NGÃ', '爱': 'ÁI', '愛': 'ÁI',
 };
-
-// ── Client-Side TTS Cache Player ──────────────────────────────────────────────
 
 // In-flight WebSocket listener deduplication: prevents duplicate event listeners
 // for the same task_id when multiple callers await the same PENDING task.
@@ -255,8 +235,6 @@ const waitForTTS = (taskId: string): Promise<string> => {
   inflightWSListeners.set(taskId, promise);
   return promise;
 };
-
-// ── Client-Side TTS Cache Player ──────────────────────────────────────────────
 
 let activeAudio: HTMLAudioElement | null = null;
 let currentPlaybackToken = 0;

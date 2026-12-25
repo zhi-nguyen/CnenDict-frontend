@@ -33,7 +33,6 @@ interface UseWebSocketReturn {
   sendMessage: (data: string) => void;
 }
 
-// ── Global WebSocket State (Singleton) ──────────────────────────
 let globalSocket: WebSocket | null = null;
 let globalIsConnected = false;
 let globalLastMessage: WsMessage | null = null;
@@ -50,10 +49,9 @@ let reconnectTimeout: NodeJS.Timeout | null = null;
 let reconnectDelay = 1000;
 let lastUsedIdentity: { isAuthenticated: boolean; userId?: string } | null = null;
 
-// ── Constants ────────────────────────────────────────────────
-const HEARTBEAT_INTERVAL_MS = 20_000;        // Ping every 20s
-const INITIAL_RECONNECT_DELAY_MS = 1_000;    // Start at 1s
-const MAX_RECONNECT_DELAY_MS = 16_000;       // Cap at 16s
+const HEARTBEAT_INTERVAL_MS = 20_000;
+const INITIAL_RECONNECT_DELAY_MS = 1_000;
+const MAX_RECONNECT_DELAY_MS = 16_000;
 
 function clearHeartbeat() {
   if (heartbeatInterval) {
@@ -75,7 +73,6 @@ function sendGlobalMessage(data: string) {
   }
 }
 
-// ── Core shared connection manager ───────────────────────────
 async function connectGlobal(isAuthenticated: boolean, user: any, isAuthLoading: boolean) {
   if (isAuthLoading) return;
 
@@ -119,7 +116,6 @@ async function connectGlobal(isAuthenticated: boolean, user: any, isAuthLoading:
   const signal = tokenAbortController.signal;
 
   try {
-    // Step 1: Obtain short-lived WS token (2-minute TTL)
     const { data } = await djangoClient.get('/users/ws-token', {
       params: guestId ? { guest_id: guestId } : undefined,
       signal
@@ -130,7 +126,6 @@ async function connectGlobal(isAuthenticated: boolean, user: any, isAuthLoading:
     const wsToken = data.ws_token;
     const actualUserId = data.user_id;
 
-    // Step 2: Determine WS URL
     let baseWsUrl = process.env.NEXT_PUBLIC_WS_URL;
     
     if (!baseWsUrl && process.env.NEXT_PUBLIC_API_URL) {
@@ -147,7 +142,6 @@ async function connectGlobal(isAuthenticated: boolean, user: any, isAuthLoading:
     const cleanBaseWsUrl = baseWsUrl.endsWith('/') ? baseWsUrl.slice(0, -1) : baseWsUrl;
     const wsUrl = `${cleanBaseWsUrl}/${actualUserId}?token=${wsToken}`;
 
-    // Step 3: Create WebSocket
     const socket = new WebSocket(wsUrl);
     globalSocket = socket;
 
