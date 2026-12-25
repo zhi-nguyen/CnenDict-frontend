@@ -295,20 +295,17 @@ export function useSmartQueue(): UseSmartQueueReturn {
     setPhase('uploading');
 
     try {
-      // 1. Kiểm tra giới hạn cứng về dung lượng tệp tin đầu vào (2MB)
-      const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+      const MAX_SIZE = 2 * 1024 * 1024;
       if (audioBlob.size > MAX_SIZE) {
         throw new Error('Dung lượng tệp ghi âm vượt quá giới hạn tối đa cho phép (2MB). Vui lòng ghi âm ngắn hơn.');
       }
 
-      // 2. Kiểm tra giới hạn cứng về thời lượng tệp ghi âm (45 giây)
-      const MAX_DURATION = 45; // 45s
+      const MAX_DURATION = 45;
       const duration = await validateAudioDuration(audioBlob);
       if (duration > MAX_DURATION) {
         throw new Error(`Thời lượng tệp ghi âm (${duration.toFixed(1)} giây) vượt quá giới hạn tối đa cho phép (45 giây). Vui lòng ghi âm ngắn hơn.`);
       }
 
-      // 3. Kiểm tra hạn mức dung lượng còn lại (usage check trước khi submit)
       await useSubscriptionStore.getState().fetchUsage();
       const usage = useSubscriptionStore.getState().usageData;
       if (usage) {
@@ -333,7 +330,6 @@ export function useSmartQueue(): UseSmartQueueReturn {
         }
       }
 
-      // ── Validate text input ("Warm welcome" layer) ─────────────────
       if (targetText && targetText.trim()) {
         const validation = validateTextInput(targetText.trim(), language);
         if (!validation.isValid) {

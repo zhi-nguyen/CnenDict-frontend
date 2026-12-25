@@ -224,7 +224,6 @@ export function SystemNotebooksDashboard({ lang, onSearchWord }: SystemNotebooks
     );
   }
 
-  // ─── 1. DETAIL VIEW ───
   if (selectedNotebook) {
     return (
       <>
@@ -397,7 +396,6 @@ export function SystemNotebooksDashboard({ lang, onSearchWord }: SystemNotebooks
     );
   }
 
-  // ─── 2. DASHBOARD VIEW ───
   const activeList = notebooks ? notebooks[activeCategory] : [];
 
   return (

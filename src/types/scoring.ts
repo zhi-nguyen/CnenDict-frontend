@@ -1,11 +1,7 @@
 /**
- * Type definitions for the CnenDict Pronunciation Scoring System.
- *
- * Covers both English (Wav2Vec2 GOP) and Chinese (Sherpa-ONNX) scoring,
- * as well as the Django gateway task management types.
+ * Type definitions for the CnenDict Chinese pronunciation scoring system
+ * and Django gateway task management endpoints.
  */
-
-// ─── Task Management (Django Gateway) ─────────────────────────────────────────
 
 /** Response from POST /api/v1/assessments/submit/ */
 export interface TaskSubmitResponse {
@@ -26,8 +22,6 @@ export interface TaskStatusResponse {
   estimated_wait_seconds: number;
   created_at: string;
 }
-
-// ─── Branch A: Read-Aloud (English — Forced Alignment + GOP) ─────────────────
 
 export interface WordScore {
   /** The aligned word (uppercase, as decoded by Wav2Vec2) */
@@ -53,8 +47,6 @@ export interface ReadAloudResponse {
   sentence_score?: number;
 }
 
-// ─── Branch A: Read-Aloud (Chinese — Character-Level Scoring) ────────────────
-
 export interface ChineseWordScore {
   /** The Chinese character */
   word: string;
@@ -78,8 +70,6 @@ export interface ChineseReadAloudResponse {
   language: 'zh';
 }
 
-// ─── Branch B: Free Decoding (ASR) ───────────────────────────────────────────
-
 export interface FreeDecodingResponse {
   /** The text recognized by the ASR model */
   recognized_text: string;
@@ -89,14 +79,10 @@ export interface FreeDecodingResponse {
   language?: 'zh';
 }
 
-// ─── Union Types ─────────────────────────────────────────────────────────────
-
 export type ScoringResponse =
   | ReadAloudResponse
   | ChineseReadAloudResponse
   | FreeDecodingResponse;
-
-// ─── Type Guards ─────────────────────────────────────────────────────────────
 
 export function isReadAloudResponse(res: ScoringResponse): res is ReadAloudResponse {
   return 'overall_score' in res && 'word_scores' in res && !('language' in res && (res as any).language === 'zh');
@@ -114,13 +100,9 @@ export function isReadAloudAny(res: ScoringResponse): res is ReadAloudResponse |
   return 'overall_score' in res && 'word_scores' in res;
 }
 
-// ─── Error Response ──────────────────────────────────────────────────────────
-
 export interface ScoringErrorResponse {
   detail: string;
 }
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 /** Returns a CSS-friendly color class name based on score range */
 export function getScoreLevel(score: number): 'excellent' | 'good' | 'moderate' | 'poor' {

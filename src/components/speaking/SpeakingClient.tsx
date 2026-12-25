@@ -196,11 +196,8 @@ export default function SpeakingClient() {
             onSubmit={handleSubmitAudio}
             isAuthLoading={queue.isAuthLoading}
           />
-
-          {/* Spell Error Warning removed with English spellcheck */}
         </div>
 
-        {/* ── Smart Queue Status ── */}
         <SmartQueueStatus
           phase={queue.phase}
           strategy={QUEUE_STRATEGIES.speaking_zh}

@@ -131,18 +131,13 @@ export default function ScoringTest() {
     }
   };
 
-  // ── Submit ────────────────────────────────────────────────────────────────
-
   const handleSubmit = async () => {
     if (!audioBlob) return;
     await scoreAudio(audioBlob, targetText || undefined);
   };
 
-  // ── Render ────────────────────────────────────────────────────────────────
-
   return (
     <div className="w-full max-w-2xl mx-auto mt-8 space-y-6">
-      {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="text-center">
         <h2 className="text-2xl font-bold text-gray-800">
           Scoring API Test
@@ -153,7 +148,6 @@ export default function ScoringTest() {
       </div>
 
       <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 space-y-5">
-        {/* ── Target Text (Optional) ─────────────────────────────────── */}
         <div>
           <label htmlFor="scoring-target-text" className="block text-sm font-semibold text-gray-700 mb-1.5">
             Target Text <span className="font-normal text-gray-400">(optional — leave empty for Free Decoding)</span>
