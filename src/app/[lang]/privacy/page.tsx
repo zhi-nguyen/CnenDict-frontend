@@ -170,9 +170,9 @@ export default function PrivacyPage() {
                     <td className="p-3">Văn bản đầu vào (ẩn danh)</td>
                   </tr>
                   <tr className="border-b border-outline/30 bg-slate-50/50">
-                    <td className="p-3 font-medium text-primary">Microsoft Azure</td>
-                    <td className="p-3">Chấm phát âm, Text-to-Speech</td>
-                    <td className="p-3">Dữ liệu giọng nói, văn bản</td>
+                    <td className="p-3 font-medium text-primary">Microsoft Edge-TTS</td>
+                    <td className="p-3">Chuyển văn bản thành giọng nói (TTS)</td>
+                    <td className="p-3">Văn bản tiếng Trung cần phát âm</td>
                   </tr>
                   <tr className="border-b border-outline/30">
                     <td className="p-3 font-medium text-primary">Firebase (Google)</td>
