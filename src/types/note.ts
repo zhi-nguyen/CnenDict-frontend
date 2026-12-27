@@ -50,5 +50,9 @@ export interface WritingCheckResult {
   is_correct: boolean;
   feedback: string;
   suggestion?: string;
+  weak_criteria?: string[];
+  needs_explanation?: boolean;
+  explanation_loaded?: boolean;
+  evaluation_source?: string;
 }
 

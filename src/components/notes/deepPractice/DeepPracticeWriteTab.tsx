@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { checkDeepPracticeWritingExercise } from '@/lib/api/deepPractice';
+import {
+  checkDeepPracticeWritingExercise,
+  explainDeepPracticeWriting,
+} from '@/lib/api/deepPractice';
 import { Loader2 } from 'lucide-react';
 import { useSubscriptionStore } from '@/store/useSubscriptionStore';
 import { useCoinStore } from '@/store/useCoinStore';
 import { getPendingWritingTask, getWritingTaskDetail } from '@/lib/api/coins';
+import { WritingCheckResult } from '@/types/note';
 
 interface DeepPracticeWriteTabProps {
   vocabulary: string;
@@ -28,9 +32,12 @@ export default function DeepPracticeWriteTab({
 
   const [text, setText] = useState('');
   const [isChecking, setIsChecking] = useState(false);
-  const [result, setResult] = useState<any | null>(null);
+  const [result, setResult] = useState<WritingCheckResult | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
+  const [completedTaskId, setCompletedTaskId] = useState<string | null>(null);
+  const [isExplaining, setIsExplaining] = useState(false);
+  const [explainError, setExplainError] = useState('');
 
   const getCharCount = (val: string) => {
     if (!val.trim()) return 0;
@@ -70,6 +77,7 @@ export default function DeepPracticeWriteTab({
         if (!isMounted) return;
         if (res.status === 'SUCCESS') {
           setResult(res.result);
+          setCompletedTaskId(pendingTaskId);
           onAnswered(res.result.is_correct, res.result.score);
           setIsChecking(false);
           setPendingTaskId(null);
@@ -99,6 +107,7 @@ export default function DeepPracticeWriteTab({
       const detail = (e as CustomEvent).detail;
       if (detail && detail.target_word === vocabulary && (detail.task_id === pendingTaskId || detail.sentence === text.trim())) {
         setResult(detail.result);
+        setCompletedTaskId(detail.task_id || pendingTaskId || null);
         onAnswered(detail.result.is_correct, detail.result.score);
         setIsChecking(false);
         setPendingTaskId(null);
@@ -137,7 +146,9 @@ export default function DeepPracticeWriteTab({
     if (!text.trim()) return;
     setIsChecking(true);
     setErrorMsg('');
+    setExplainError('');
     setResult(null);
+    setCompletedTaskId(null);
 
     // Basic client side validation: Check if sentence contains the vocabulary word
     const cleanedText = text.toLowerCase();
@@ -181,6 +192,32 @@ export default function DeepPracticeWriteTab({
       console.error(err);
       setErrorMsg(err.response?.data?.error || "Gặp lỗi khi gửi yêu cầu chấm điểm.");
       setIsChecking(false);
+    }
+  };
+
+  const handleExplain = async () => {
+    if (!result || isExplaining) return;
+    setIsExplaining(true);
+    setExplainError('');
+    try {
+      const response = await explainDeepPracticeWriting({
+        taskId: completedTaskId,
+        sentence: text.trim(),
+        targetWord: vocabulary,
+        lang: TARGET_LANG,
+      });
+      setResult((prev) => (prev ? {
+        ...prev,
+        feedback: response.feedback || prev.feedback,
+        suggestion: response.suggestion || prev.suggestion,
+        explanation_loaded: true,
+        needs_explanation: false,
+      } : prev));
+    } catch (err: any) {
+      console.error(err);
+      setExplainError(err.response?.data?.error || 'Không thể tải giải thích lúc này. Vui lòng thử lại.');
+    } finally {
+      setIsExplaining(false);
     }
   };
 
@@ -276,6 +313,29 @@ export default function DeepPracticeWriteTab({
             <div className="bg-white p-3 rounded-lg border border-outline/50 text-sm">
               <span className="font-bold text-emerald-700 block mb-0.5">💡 Câu gợi ý chuẩn:</span>
               <p className="text-primary italic select-all">"{result.suggestion}"</p>
+            </div>
+          )}
+
+          {result.needs_explanation && !result.explanation_loaded && (
+            <div className="mt-3 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleExplain}
+                disabled={isExplaining}
+                className="self-start px-4 py-2 rounded-lg border border-primary/40 bg-white text-primary text-xs sm:text-sm font-bold hover:bg-primary/5 transition-colors disabled:opacity-50 flex items-center gap-2"
+              >
+                {isExplaining ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Đang tạo giải thích...
+                  </>
+                ) : (
+                  'Giải thích'
+                )}
+              </button>
+              {explainError && (
+                <p className="text-xs text-red-500">{explainError}</p>
+              )}
             </div>
           )}
         </div>
