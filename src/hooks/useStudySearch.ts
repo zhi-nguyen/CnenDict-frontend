@@ -127,7 +127,7 @@ export function useStudySearch(): UseStudySearchReturn {
   }, [isAuthenticated, language]);
 
   // TanStack Query for searching (Cached dynamically on client-side)
-  const { data: searchResponse, isLoading: isSearchLoading } = useQuery({
+  const { data: searchResponse, isLoading: isSearchLoading, refetch } = useQuery({
     queryKey: ['studySearch', language, searchQuery],
     queryFn: () => fetchSearch(searchQuery, language, isAuthenticated),
     enabled: searchQuery.trim().length > 0 && !isTooLongForSearch,
@@ -173,6 +173,53 @@ export function useStudySearch(): UseStudySearchReturn {
   // Master handler for trigger search
   const handleSearch = useCallback(async (query: string) => {
     const trimmed = query.trim();
+
+    // Avoid wiping cached UI state when re-searching the exact same active query,
+    // while still allowing retries when the previous request ended in an error state.
+    if (trimmed && trimmed === searchQuery) {
+      if (translationError) {
+        setTranslationError('');
+        setTranslationResult(null);
+        setCurrentTaskId(null);
+
+        if (isTooLongForSearch) {
+          await handleDirectTranslation(trimmed);
+          return;
+        }
+
+        const { data: refetched } = await refetch();
+        const refetchedData = refetched?.data;
+        if (
+          refetched &&
+          refetched.status !== 202 &&
+          !refetchedData?.translatedText &&
+          !(refetchedData?.results?.length > 0) &&
+          !refetchedData?.exact_example_match
+        ) {
+          await handleDirectTranslation(trimmed);
+        }
+        return;
+      }
+
+      const hasActiveResultOrRequest =
+        wordResults.length > 0 ||
+        exactExampleMatch !== null ||
+        translationResult !== null ||
+        isSearchLoading ||
+        isTranslating;
+
+      if (hasActiveResultOrRequest) {
+        return;
+      }
+
+      if (isTooLongForSearch) {
+        await handleDirectTranslation(trimmed);
+      } else {
+        await refetch();
+      }
+      return;
+    }
+
     setSearchQuery(trimmed);
 
     // Always reset previous search details to prevent stale UI states
@@ -194,7 +241,18 @@ export function useStudySearch(): UseStudySearchReturn {
       url.searchParams.set('q', trimmed);
       window.history.pushState({ q: trimmed }, '', url.pathname + url.search);
     }
-  }, []);
+  }, [
+    searchQuery,
+    translationError,
+    isTooLongForSearch,
+    handleDirectTranslation,
+    refetch,
+    wordResults.length,
+    exactExampleMatch,
+    translationResult,
+    isSearchLoading,
+    isTranslating,
+  ]);
 
   // Directly set an exact example match without re-searching
   const setExactExampleDirectly = useCallback((example: any, displayQuery: string) => {
