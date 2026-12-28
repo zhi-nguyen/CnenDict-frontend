@@ -7,38 +7,11 @@
  * that could freeze inference.
  */
 
-const ENGLISH_PATTERN = /^[a-zA-Z\s.,?!'":;\-]+$/;
-
 const CHINESE_PATTERN = /^[\u4e00-\u9fa5\s，。？！、：；""''（）《》]+$/;
 
 export interface TextValidationResult {
   isValid: boolean;
   errorMessage: string | null;
-}
-
-/**
- * Validate text input for English mode.
- *
- * Allows: Letters (a-z, A-Z), spaces, and basic punctuation
- * including the single quote ' (for contractions).
- *
- * Rejects: Numbers (0-9), special symbols ($, %, @, #, etc.)
- */
-export function validateEnglishText(text: string): TextValidationResult {
-  const trimmed = text.trim();
-  if (!trimmed) {
-    return { isValid: true, errorMessage: null }; // empty is OK (Free Decoding)
-  }
-
-  if (!ENGLISH_PATTERN.test(trimmed)) {
-    return {
-      isValid: false,
-      errorMessage:
-        'Please enter English words only. Numbers (0-9) and special symbols ($, %, @) must be spelled out.',
-    };
-  }
-
-  return { isValid: true, errorMessage: null };
 }
 
 /**
@@ -72,9 +45,7 @@ export function validateChineseText(text: string): TextValidationResult {
  */
 export function validateTextInput(
   text: string,
-  language: 'en' | 'zh',
+  _language: 'zh' = 'zh',
 ): TextValidationResult {
-  return language === 'zh'
-    ? validateChineseText(text)
-    : validateEnglishText(text);
+  return validateChineseText(text);
 }

@@ -143,7 +143,7 @@ export const renderClickableHanzi = (
   });
 };
 
-export const speakBrowserFallback = (text: string, _lang: 'zh' | 'en' = 'zh', onEnded?: () => void): void => {
+export const speakBrowserFallback = (text: string, _lang: 'zh' = 'zh', onEnded?: () => void): void => {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
@@ -266,7 +266,7 @@ export const stopActiveTTS = (): void => {
 
 export const playTTSWithClientCache = async (
   text: string, 
-  lang: 'zh' | 'en', 
+  lang: 'zh', 
   voice?: string,
   onEnded?: () => void
 ): Promise<void> => {
@@ -498,7 +498,7 @@ const _doPrefetchTTS = async (
 
 export const prefetchTTS = async (
   text: string,
-  lang: 'zh' | 'en',
+  lang: 'zh',
   voice?: string
 ): Promise<void> => {
   if (!text) return;
@@ -589,12 +589,12 @@ export interface BatchTTSResult {
 export const batchTriggerTTS = async (
   words: string[],
   voice: string,
-  lang: 'zh' | 'en'
+  lang: 'zh'
 ): Promise<Map<string, string>> => {
   const cachedMap = new Map<string, string>();
   if (!words.length || !voice) return cachedMap;
 
-  const langCode = lang === 'en' ? 'en' : 'zh';
+  const langCode = 'zh';
 
   try {
     const response = await directVpsClient.post('/media/tts/batch-trigger/', {

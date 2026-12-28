@@ -37,7 +37,7 @@ export default function DeepPracticeListenTab({
     setIsPlaying(true);
     playTTSWithClientCache(
       exercise.sentence,
-      lang === 'en' ? 'en' : 'zh',
+      'zh',
       undefined,
       () => setIsPlaying(false)
     ).catch((err) => {
