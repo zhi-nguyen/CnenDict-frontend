@@ -540,7 +540,7 @@ export default function AIChatPage() {
   // If user is not authenticated
   if (!user) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-surface h-[calc(100vh-72px)] font-lexend">
+      <div className="flex-1 min-h-0 flex items-center justify-center bg-surface font-lexend">
         <div className="text-center p-8">
           <span className="material-symbols-outlined text-6xl text-slate-300">lock</span>
           <h3 className="font-bold text-lg text-primary mt-4">Vui lòng đăng nhập</h3>
@@ -569,12 +569,13 @@ export default function AIChatPage() {
   };
 
   return (
-    <div className="flex-1 flex bg-surface h-full overflow-hidden font-lexend relative ai-chat-page-container">
+    <div className="flex-1 min-h-0 flex bg-surface h-full overflow-hidden font-lexend relative ai-chat-page-container">
       <style dangerouslySetInnerHTML={{
         __html: `
         div:has(> .ai-chat-page-container) {
             overflow: hidden !important;
             height: 100% !important;
+            min-height: 0 !important;
         }
         .grid-blueprint {
             background-size: 30px 30px;
