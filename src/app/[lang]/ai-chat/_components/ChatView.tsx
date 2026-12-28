@@ -83,6 +83,24 @@ export default function ChatView({
     }
   }, [streamingMsg?.text]);
 
+  // Keep latest messages visible above the input bar when the mobile keyboard resizes the viewport
+  useEffect(() => {
+    const handleViewportResize = () => {
+      if (shouldScrollToBottomRef.current) {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
+      }
+    };
+
+    const viewport = window.visualViewport;
+    viewport?.addEventListener('resize', handleViewportResize);
+    window.addEventListener('resize', handleViewportResize);
+
+    return () => {
+      viewport?.removeEventListener('resize', handleViewportResize);
+      window.removeEventListener('resize', handleViewportResize);
+    };
+  }, []);
+
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
     if (target.scrollTop <= 5 && hasMoreHistory && !isLoadingHistory) {
@@ -121,7 +139,7 @@ export default function ChatView({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-content-bg relative font-lexend">
+    <div className="flex-1 min-h-0 flex flex-col h-full overflow-hidden bg-content-bg relative font-lexend">
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200..900&display=swap" rel="stylesheet" />
@@ -180,7 +198,7 @@ export default function ChatView({
       <div
         ref={chatContainerRef}
         onScroll={handleScroll}
-        className="flex-1 p-4 md:p-6 overflow-y-auto sidebar-scroll space-y-6 bg-content-bg grid-blueprint"
+        className="flex-1 min-h-0 p-4 md:p-6 overflow-y-auto overscroll-y-contain sidebar-scroll space-y-6 bg-content-bg grid-blueprint"
       >
         {isLoadingHistory && (
           <div className="flex justify-center p-2">
@@ -349,7 +367,7 @@ export default function ChatView({
       </div>
 
       {/* Chat Input Footer Form */}
-      <footer className="p-4 md:p-6 pb-8 bg-gradient-to-t from-content-bg via-content-bg/95 to-transparent shrink-0">
+      <footer className="px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-6 bg-gradient-to-t from-content-bg via-content-bg/95 to-transparent shrink-0">
         {balance < chatCost && (
           <div className="max-w-4xl mx-auto mb-3 p-3 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between text-xs text-rose-700 font-semibold shadow-sm animate-in fade-in slide-in-from-bottom-2">
             <span className="flex items-center gap-1.5">
@@ -370,8 +388,10 @@ export default function ChatView({
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               disabled={isSending || !isConnected || balance < chatCost}
+              autoComplete="off"
+              enterKeyHint="send"
               placeholder={balance < chatCost ? `Vui lòng nạp thêm ${currentLang === 'zh' ? 'Linh Thạch' : 'Coin'}...` : isConnected ? 'Nhập tin nhắn...' : 'Đang kết nối...'}
-              className="flex-1 min-w-0 border-none focus:ring-0 bg-transparent text-sm md:text-body-base py-3 px-1 md:px-2 placeholder:text-on-surface-variant/40 outline-none focus:outline-none text-slate-800 disabled:opacity-50"
+              className="flex-1 min-w-0 border-none focus:ring-0 bg-transparent text-base md:text-body-base py-2.5 md:py-3 px-1 md:px-2 placeholder:text-on-surface-variant/40 outline-none focus:outline-none text-slate-800 disabled:opacity-50"
               style={chineseFontStyle}
             />
 

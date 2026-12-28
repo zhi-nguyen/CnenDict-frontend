@@ -68,7 +68,7 @@ export default function Header() {
   }
 
   return (
-    <div className="sticky top-0 z-40 flex flex-col w-full shrink-0">
+    <div className="relative z-40 flex flex-col w-full shrink-0">
       <header className="h-[72px] bg-surface border-b border-outline px-4 md:px-6 flex items-center justify-between shrink-0">
       {/* Left section: Toggle Menu & Brand Name on Mobile */}
       <div className="flex items-center gap-2">
