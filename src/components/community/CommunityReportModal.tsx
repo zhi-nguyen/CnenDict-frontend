@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCommunityStore } from '@/store/useCommunityStore';
+import { getErrorMessage } from '@/lib/errorHelper';
 import AlertModal from '@/components/AlertModal';
 
 interface CommunityReportModalProps {
@@ -49,7 +50,7 @@ export const CommunityReportModal: React.FC<CommunityReportModalProps> = ({ isOp
         isOpen: true,
         type: 'error',
         title: 'Lỗi',
-        message: err.response?.data?.detail || 'Không thể gửi báo cáo. Vui lòng thử lại.'
+        message: getErrorMessage(err, 'Không thể gửi báo cáo. Vui lòng thử lại.')
       });
     } finally {
       setSubmitting(false);

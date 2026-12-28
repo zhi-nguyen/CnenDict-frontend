@@ -11,6 +11,7 @@ import { Loader2 } from 'lucide-react';
 import { useCoinStore } from '@/store/useCoinStore';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { getPendingWritingTask, getWritingTaskDetail } from '@/lib/api/coins';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 export default function WritingPage() {
   const params = useParams();
@@ -165,11 +166,7 @@ export default function WritingPage() {
       }
     } catch (err: any) {
       console.error(err);
-      if (err.response?.data?.error) {
-        setErrorMsg(err.response.data.error);
-      } else {
-        setErrorMsg("Gặp lỗi khi gửi yêu cầu chấm điểm.");
-      }
+      setErrorMsg(getErrorMessage(err, "Gặp lỗi khi gửi yêu cầu chấm điểm."));
       setIsChecking(false);
     }
   };

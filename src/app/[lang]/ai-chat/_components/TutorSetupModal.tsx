@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { djangoClient } from '@/lib/apiClient';
 import { CONTEXT_SETTINGS, ROLE_MAP, LEVEL_MAP } from './types';
 import { useCoinStore } from '@/store/useCoinStore';
+import { getErrorMessage } from '@/lib/errorHelper';
 import AlertModal from '@/components/AlertModal';
 
 
@@ -102,7 +103,7 @@ export default function TutorSetupModal({
       // 3. Rollback
       useCoinStore.setState({ wallets: walletSnapshot });
 
-      const errMsg = err.response?.data?.detail || 'Không thể khởi tạo gia sư. Vui lòng thử lại.';
+      const errMsg = getErrorMessage(err, 'Không thể khởi tạo gia sư. Vui lòng thử lại.');
       setAlertConfig({
         isOpen: true,
         type: 'error',

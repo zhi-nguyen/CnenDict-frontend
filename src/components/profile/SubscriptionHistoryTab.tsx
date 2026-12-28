@@ -12,6 +12,7 @@ import PaymentQRModal from '@/components/PaymentQRModal';
 import { RegisterResponse } from '@/lib/api/subscriptions';
 import { useCoinStore } from '@/store/useCoinStore';
 import { initiateCoinPurchase } from '@/lib/api/coins';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 /**
  * Subscription tab with current status, pricing cards, and transaction history.
@@ -158,7 +159,7 @@ export default function SubscriptionHistoryTab() {
       setAlertConfig({
         isOpen: true,
         title: 'Thất bại',
-        message: err.response?.data?.error || err.message || 'Giao dịch thất bại.',
+        message: getErrorMessage(err, 'Giao dịch thất bại.'),
         type: 'error'
       });
     }
@@ -211,7 +212,7 @@ export default function SubscriptionHistoryTab() {
       setAlertConfig({
         isOpen: true,
         title: 'Thất bại',
-        message: err.response?.data?.error || err.message || 'Khởi tạo giao dịch thất bại.',
+        message: getErrorMessage(err, 'Khởi tạo giao dịch thất bại.'),
         type: 'error'
       });
     }
