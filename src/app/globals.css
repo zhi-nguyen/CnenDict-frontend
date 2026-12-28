@@ -70,6 +70,25 @@
   }
 }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Uses 100dvh to match the visible mobile browser area below the address bar,
+   with --app-height / --app-offset-top overridden by MobileViewportFix when a
+   soft keyboard overlays the layout viewport (e.g. iOS Safari). */
+.app-shell {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--app-offset-top, 0px);
+  height: 100vh;
+  height: var(--app-height, 100dvh);
+}
+
 body {
   font-family: 'Lexend', 'Inter', ui-sans-serif, system-ui, sans-serif;
   font-size: 0.85rem;
