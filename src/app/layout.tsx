@@ -51,7 +51,7 @@ export default function RootLayout({
               <Header />
               {/* Main Content Area */}
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain flex flex-col justify-between">
-                <div className="flex-1 min-h-0 flex flex-col">
+                <div className="flex-1 flex flex-col">
                   {children}
                 </div>
                 <Footer />
