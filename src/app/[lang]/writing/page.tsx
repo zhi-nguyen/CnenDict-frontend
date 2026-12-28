@@ -149,17 +149,6 @@ export default function WritingPage() {
         setIsChecking(false);
         return;
       }
-    } else if (language === 'en') {
-      if (!/[a-zA-Z]/.test(text)) {
-        setErrorMsg("Vui lòng viết đoạn văn bằng tiếng Anh.");
-        setIsChecking(false);
-        return;
-      }
-      if (/[\u4e00-\u9fa5]/.test(text)) {
-        setErrorMsg("Đoạn văn viết tiếng Anh không được chứa chữ Trung Quốc.");
-        setIsChecking(false);
-        return;
-      }
     }
 
     try {
@@ -206,7 +195,7 @@ export default function WritingPage() {
                 <span className="material-symbols-outlined text-primary text-4xl font-bold">account_circle</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-primary mb-3">
-                {language === 'zh' ? 'Luyện Viết Tiếng Trung' : 'Luyện Viết Tiếng Anh'}
+                Luyện Viết Tiếng Trung
               </h1>
               <p className="text-secondary text-sm max-w-md mb-8 leading-relaxed">
                 Tính năng Luyện viết đoạn văn tự do và Nhận xét ngữ pháp chi tiết bằng AI chỉ dành cho thành viên của hệ thống. Vui lòng đăng nhập hoặc đăng ký tài khoản để bắt đầu học tập!
@@ -226,12 +215,10 @@ export default function WritingPage() {
                   <span className="material-symbols-outlined text-[32px] font-bold">edit_note</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-primary mb-2">
-                  {language === 'zh' ? 'Luyện Viết Tiếng Trung' : 'Luyện Viết Tiếng Anh'}
+                  Luyện Viết Tiếng Trung
                 </h1>
                 <p className="text-secondary text-xs sm:text-sm max-w-md">
-                  {language === 'zh'
-                    ? 'Luyện tập viết các đoạn văn tiếng Trung tự do. AI sẽ nhận xét ngữ pháp, sửa lỗi và gợi ý cách viết tự nhiên hơn.'
-                    : 'Luyện tập viết các đoạn văn tiếng Anh tự do. AI sẽ nhận xét ngữ pháp, sửa lỗi và gợi ý cách viết tự nhiên hơn.'}
+                  Luyện tập viết các đoạn văn tiếng Trung tự do. AI sẽ nhận xét ngữ pháp, sửa lỗi và gợi ý cách viết tự nhiên hơn.
                 </p>
               </div>
 
@@ -240,11 +227,7 @@ export default function WritingPage() {
                 onChange={(e) => setText(e.target.value)}
                 disabled={isChecking}
                 className="w-full h-48 p-4 bg-slate-50 border border-outline rounded-xl mb-4 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none text-primary leading-relaxed text-sm transition-colors"
-                placeholder={
-                  language === 'zh'
-                    ? "Nhập đoạn văn tiếng Trung của bạn vào đây..."
-                    : "Nhập đoạn văn tiếng Anh của bạn vào đây..."
-                }
+                placeholder="Nhập đoạn văn tiếng Trung của bạn vào đây..."
               />
 
               {errorMsg && (

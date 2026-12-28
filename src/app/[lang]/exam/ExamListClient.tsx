@@ -21,10 +21,6 @@ function parseExamLevel(levelStr: string) {
     const sub = clean.slice(5).trim();
     return { category: 'TOCFL', subLevel: sub || clean };
   }
-  if (clean.toUpperCase().startsWith('IELTS')) {
-    const sub = clean.slice(5).trim();
-    return { category: 'IELTS', subLevel: sub || clean };
-  }
 
   const spaceIdx = clean.indexOf(' ');
   if (spaceIdx !== -1) {

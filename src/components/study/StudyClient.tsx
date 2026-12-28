@@ -28,7 +28,7 @@ type StudyTab = 'vocabulary' | 'hanzi' | 'examples';
  */
 export default function StudyClient() {
   const params = useParams();
-  const language = (params?.lang as string) === 'en' ? 'en' : 'zh';
+  const language = 'zh';
 
   const [activeTab, setActiveTab] = useState<StudyTab>('vocabulary');
   const [isPracticeOpen, setIsPracticeOpen] = useState(false);
@@ -103,7 +103,7 @@ export default function StudyClient() {
         results.forEach((word: any) => {
           if (word.examples) {
             word.examples.forEach((ex: any) => {
-              const mainText = language === 'zh' ? ex.chinese : ex.english;
+              const mainText = ex.chinese;
               if (!mainText) return;
 
               const matchText = activeWordText || '';
@@ -142,28 +142,19 @@ export default function StudyClient() {
     const seen = new Set<string>();
 
     if (search.exactExampleMatch) {
-      if (language === 'zh') {
-        collected.push({
-          id: 'exact-match',
-          chinese: search.exactExampleMatch.chinese,
-          pinyin: search.exactExampleMatch.pinyin,
-          vietnamese: search.exactExampleMatch.vietnamese,
-        });
-        seen.add(search.exactExampleMatch.chinese || '');
-      } else {
-        collected.push({
-          id: 'exact-match',
-          english: (search.exactExampleMatch as any).english,
-          vietnamese: search.exactExampleMatch.vietnamese,
-        });
-        seen.add((search.exactExampleMatch as any).english || '');
-      }
+      collected.push({
+        id: 'exact-match',
+        chinese: search.exactExampleMatch.chinese,
+        pinyin: search.exactExampleMatch.pinyin,
+        vietnamese: search.exactExampleMatch.vietnamese,
+      });
+      seen.add(search.exactExampleMatch.chinese || '');
     }
 
     search.wordResults.forEach((word) => {
       if (word.examples) {
         word.examples.forEach((ex) => {
-          const mainText = language === 'zh' ? ex.chinese : (ex as any).english;
+          const mainText = ex.chinese;
           if (!mainText) return;
 
           const matchText = activeWordText || '';
@@ -197,13 +188,13 @@ export default function StudyClient() {
       }
       if (search.exactExampleMatch || search.translationResult) {
         const sentenceText = search.exactExampleMatch
-          ? (language === 'zh' ? search.exactExampleMatch.chinese : (search.exactExampleMatch as any).english)
+          ? search.exactExampleMatch.chinese
           : search.searchQuery;
         return {
           id: '0',
           word: sentenceText,
           traditional: '',
-          pinyin: (language === 'zh' && search.exactExampleMatch) ? search.exactExampleMatch.pinyin : '',
+          pinyin: search.exactExampleMatch ? search.exactExampleMatch.pinyin : '',
           toneless_pinyin: '',
           han_viet: hanVietSentence,
           translation_vi: search.exactExampleMatch ? search.exactExampleMatch.vietnamese : (search.translationResult?.text || ''),

@@ -38,7 +38,7 @@ export default function NotebookDetailClient({
   const [error, setError] = useState<string | null>(null);
 
   // PDF export is only available for Chinese (ZH) notebooks
-  const isPdfExportAvailable = initialNotebook.lang !== 'en';
+  const isPdfExportAvailable = initialNotebook.lang === 'zh';
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
     title: string;
@@ -130,16 +130,12 @@ export default function NotebookDetailClient({
         const suggestions: any[] = [];
 
         if (res.data.exact_example_match) {
-          const sentenceText = language === 'en'
-            ? (res.data.exact_example_match.english || '')
-            : (res.data.exact_example_match.chinese || '');
+          const sentenceText = res.data.exact_example_match.chinese || '';
           if (sentenceText && sentenceText.length <= 14) {
             suggestions.push({
               id: 'exact-example',
               word: sentenceText,
-              pinyin: language === 'en'
-                ? ''
-                : (res.data.exact_example_match.pinyin || ''),
+              pinyin: res.data.exact_example_match.pinyin || '',
               translation_vi: res.data.exact_example_match.vietnamese || '',
               isExample: true
             });
@@ -353,7 +349,7 @@ export default function NotebookDetailClient({
               <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-secondary">search</span>
               <input
                 type="text"
-                placeholder={language === 'en' ? "Tìm từ vựng, phiên âm hoặc nghĩa..." : "Tìm từ vựng, pinyin hoặc nghĩa..."}
+                placeholder="Tìm từ vựng, pinyin hoặc nghĩa..."
                 className="w-full pl-12 pr-4 py-3 bg-white border border-outline rounded-xl focus:outline-none focus:border-primary transition-colors shadow-sm"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
@@ -516,7 +512,7 @@ export default function NotebookDetailClient({
                     value={lookupQuery}
                     onChange={e => setLookupQuery(e.target.value)}
                     className="w-full border border-outline rounded-xl pl-4 pr-10 py-2.5 bg-white focus:outline-none focus:border-primary transition-colors text-sm"
-                    placeholder={language === 'en' ? "Gõ từ Tiếng Anh hoặc nghĩa..." : "Gõ Chữ Hán, Pinyin hoặc nghĩa..."}
+                    placeholder="Gõ Chữ Hán, Pinyin hoặc nghĩa..."
                   />
                   {isLookupLoading && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-primary">
@@ -534,7 +530,7 @@ export default function NotebookDetailClient({
                         type="button"
                         onClick={() => {
                           setNewVocab(item.word);
-                          setNewPinyin(item.pinyin || item.ipa || '');
+                          setNewPinyin(item.pinyin || '');
                           setNewMeaning(item.translation_vi);
                           setLookupQuery('');
                           setLookupSuggestions([]);
@@ -550,7 +546,7 @@ export default function NotebookDetailClient({
                               </span>
                             )}
                           </div>
-                          <span className="text-secondary text-xs font-mono mt-0.5">[{item.pinyin || item.ipa}]</span>
+                          <span className="text-secondary text-xs font-mono mt-0.5">[{item.pinyin}]</span>
                         </div>
                         <span className="text-secondary text-xs truncate max-w-[200px] text-right font-medium">
                           {item.translation_vi}
@@ -569,27 +565,27 @@ export default function NotebookDetailClient({
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-secondary mb-1">
-                    Từ vựng ({language === 'en' ? 'Tiếng Anh' : 'Tiếng Trung'})
+                    Từ vựng (Tiếng Trung)
                   </label>
                   <input
                     type="text"
                     value={newVocab}
                     onChange={e => setNewVocab(e.target.value)}
                     className="w-full border border-outline rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary transition-colors font-noto-sc text-lg font-bold"
-                    placeholder={language === 'en' ? "VD: learn" : "VD: 学习"}
+                    placeholder="VD: 学习"
                     required
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-secondary mb-1">
-                    {language === 'en' ? 'Phiên âm (IPA)' : 'Pinyin (Bính âm)'}
+                    Pinyin (Bính âm)
                   </label>
                   <input
                     type="text"
                     value={newPinyin}
                     onChange={e => setNewPinyin(e.target.value)}
                     className="w-full border border-outline rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary transition-colors text-sm font-medium text-[#10b981]"
-                    placeholder={language === 'en' ? "VD: /lɜːn/" : "VD: xuéxí"}
+                    placeholder="VD: xuéxí"
                   />
                 </div>
                 <div>
@@ -599,7 +595,7 @@ export default function NotebookDetailClient({
                     value={newMeaning}
                     onChange={e => setNewMeaning(e.target.value)}
                     className="w-full border border-outline rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary transition-colors text-sm font-medium"
-                    placeholder={language === 'en' ? "VD: Học tập" : "VD: Học tập"}
+                    placeholder="VD: Học tập"
                     required
                   />
                 </div>

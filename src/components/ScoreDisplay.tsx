@@ -26,7 +26,7 @@ const SCORE_COLORS = {
 
 /**
  * Premium Score Display — animated circular gauge + word-level breakdown.
- * Supports English (ReadAloud, FreeDecoding) and Chinese (CharacterLevel) responses.
+ * Supports Chinese (CharacterLevel) responses.
  */
 export default function ScoreDisplay({ result, overallScore }: ScoreDisplayProps) {
   // Determine the headline score

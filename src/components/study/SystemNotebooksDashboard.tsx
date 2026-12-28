@@ -12,9 +12,8 @@ import { cloneSystemNotebook, fetchNotebooks } from '@/lib/api/notes';
 import { useAuthStore } from '@/store/useAuthStore';
 import ConfirmModal from '@/components/ConfirmModal';
 
-const playAudio = (word: string, lang: string) => {
-  const langCode = lang === 'en' ? 'en' : 'zh';
-  playTTSWithClientCache(word, langCode);
+const playAudio = (word: string, _lang: string) => {
+  playTTSWithClientCache(word, 'zh');
 };
 
 const capitalizeFirstLetter = (text: string) => {
@@ -95,13 +94,6 @@ export function SystemNotebooksDashboard({ lang, onSearchWord }: SystemNotebooks
     const timer = setTimeout(() => setToastMessage(null), 3000);
     return () => clearTimeout(timer);
   }, [toastMessage]);
-
-  // Auto-reset active category if lang changes to en and we are on tag
-  useEffect(() => {
-    if (lang === 'en' && activeCategory === 'tag') {
-      setActiveCategory('hsk');
-    }
-  }, [lang, activeCategory]);
 
   // Fetch metadata using TanStack Query
   const { data: notebooks, isLoading: isLoadingMetadata, error: metadataError, refetch: refetchMetadata } = useQuery({
@@ -305,7 +297,7 @@ export function SystemNotebooksDashboard({ lang, onSearchWord }: SystemNotebooks
                       <div className="flex items-center justify-end gap-1.5 shrink-0">
                         <SpeakerIcon
                           text={w.word}
-                          lang={lang === 'en' ? 'en' : 'zh'}
+                          lang="zh"
                           size={16}
                           className="p-2 rounded-full hover:bg-primary/10 text-secondary hover:text-primary transition-colors flex items-center justify-center border border-transparent hover:border-primary/20 bg-surface shrink-0"
                         />
@@ -321,21 +313,21 @@ export function SystemNotebooksDashboard({ lang, onSearchWord }: SystemNotebooks
                       </div>
                     </div>
 
-                    {/* Row 2: IPA / Pinyin */}
-                    {(w.pinyin || w.ipa) && (
+                    {/* Row 2: Pinyin */}
+                    {w.pinyin && (
                       <div className="w-full min-w-0">
                         <span 
                           className="inline-block text-xs font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100/50 truncate max-w-full"
-                          title={w.pinyin || w.ipa}
+                          title={w.pinyin}
                         >
-                          {w.pinyin || w.ipa}
+                          {w.pinyin}
                         </span>
                       </div>
                     )}
 
                     {/* Row 3: Translation */}
                     <div className="w-full min-w-0">
-                      {w.han_viet && lang !== 'en' && (
+                      {w.han_viet && (
                         <p className="text-xs text-secondary/80 font-bold mb-0.5 truncate" title={`Hán Việt: ${w.han_viet.toUpperCase()}`}>
                           Hán Việt: {w.han_viet.toUpperCase()}
                         </p>
