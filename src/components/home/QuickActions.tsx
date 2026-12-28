@@ -9,7 +9,6 @@ interface QuickActionsProps {
 
 /**
  * Quick action cards linking to Speaking and Writing pages.
- * Extensible: en service can show different actions (IELTS writing, listening, etc.)
  */
 export default function QuickActions({ language }: QuickActionsProps) {
   return (
@@ -24,9 +23,7 @@ export default function QuickActions({ language }: QuickActionsProps) {
         <div>
           <h3 className="font-bold text-lg text-primary">Luyện Phát Âm</h3>
           <p className="text-secondary text-sm mt-0.5">
-            {language === 'zh'
-              ? 'Ghi âm và nhận điểm từng từ/ký tự trong 5 giây'
-              : 'Ghi âm và nhận điểm từng từ trong 5 giây'}
+            Ghi âm và nhận điểm từng từ/ký tự trong 5 giây
           </p>
         </div>
       </Link>
@@ -41,9 +38,7 @@ export default function QuickActions({ language }: QuickActionsProps) {
         <div>
           <h3 className="font-bold text-lg text-primary">Luyện Viết</h3>
           <p className="text-secondary text-sm mt-0.5">
-            {language === 'zh'
-              ? 'Viết văn tiếng Trung và nhờ hệ thống chấm chữa ngữ pháp'
-              : 'Viết văn tiếng Anh và nhờ hệ thống chấm chữa ngữ pháp'}
+            Viết văn tiếng Trung và nhờ hệ thống chấm chữa ngữ pháp
           </p>
         </div>
       </Link>

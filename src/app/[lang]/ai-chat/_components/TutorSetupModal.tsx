@@ -225,7 +225,7 @@ export default function TutorSetupModal({
 
           <div className="space-y-1">
             <label className="text-[12px] font-bold text-secondary uppercase">
-              {lang === 'zh' ? 'Trình độ HSK' : 'Trình độ Tiếng Anh'}
+              Trình độ HSK
             </label>
             <select
               value={formLevel}

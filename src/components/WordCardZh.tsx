@@ -219,7 +219,7 @@ export default function WordCardZh({ word, onPracticeClick, onCharClick }: WordC
     fetchImageStatus();
   };
 
-  const isBridged = imageUrl ? imageUrl.includes('/images/en/') : false;
+  const isBridged = false;
 
   const posList = word?.part_of_speech
     ? word.part_of_speech
@@ -388,11 +388,6 @@ export default function WordCardZh({ word, onPracticeClick, onCharClick }: WordC
                 onReport={() => handleOpenReport('image')}
                 isReporting={(imageStatus as string) === 'regenerating'}
               />
-              {isBridged && (
-                <p className="text-xs text-center text-secondary/60 italic max-w-[320px] mx-auto leading-relaxed">
-                  * Hình ảnh này được chia sẻ liên kết giữa Tiếng Trung và Tiếng Anh để tối ưu hóa học tập.
-                </p>
-              )}
             </div>
           ) : null}
         </div>

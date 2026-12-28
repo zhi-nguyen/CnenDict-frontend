@@ -19,7 +19,7 @@ interface ReportModalProps {
 const REPORT_TYPE_LABELS: Record<string, string> = {
   image: 'Hình ảnh lỗi/không phù hợp',
   translation: 'Bản dịch sai nghĩa',
-  pinyin: 'Pinyin / Phiên âm IPA sai',
+  pinyin: 'Pinyin sai',
   example: 'Câu ví dụ / Nghĩa ví dụ sai',
   exam_question: 'Câu hỏi thi sai thông tin',
   audio: 'Âm thanh/Phát âm lỗi',
