@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback } from 'react';
 import { Trash2, Undo, Check, Loader2 } from 'lucide-react';
 import { useHandwritingRecognition } from '@/hooks/useHandwritingRecognition';
 
@@ -21,7 +21,8 @@ export default function HandwritingPanel({ onSelectChar, onClose }: HandwritingP
   } = useHandwritingRecognition();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isDrawing, setIsDrawing] = useState(false);
+  const isDrawingRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
   const currentStrokeRef = useRef<number[][]>([]);
 
   const redraw = useCallback(() => {
@@ -79,41 +80,38 @@ export default function HandwritingPanel({ onSelectChar, onClose }: HandwritingP
     redraw();
   }, [redraw]);
 
-  const getCoordinates = (e: React.MouseEvent | React.TouchEvent): number[] | null => {
+  const getCoordinatesFromPoint = useCallback((clientX: number, clientY: number): number[] | null => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-
-    let clientX = 0;
-    let clientY = 0;
-
-    if ('touches' in e) {
-      if (e.touches.length === 0) return null;
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
-    }
+    if (rect.width === 0 || rect.height === 0) return null;
 
     const x = ((clientX - rect.left) / rect.width) * canvas.width;
     const y = ((clientY - rect.top) / rect.height) * canvas.height;
     return [Math.round(x), Math.round(y)];
-  };
+  }, []);
 
-  const handleStart = (e: React.MouseEvent | React.TouchEvent) => {
-    // Ngăn chặn cuộn trang trên mobile khi vẽ
-    if (e.cancelable) {
-      e.preventDefault();
-    }
-    const coords = getCoordinates(e);
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (isDrawingRef.current) return;
+
+    const coords = getCoordinatesFromPoint(e.clientX, e.clientY);
     if (!coords) return;
 
-    setIsDrawing(true);
+    isDrawingRef.current = true;
+    activePointerIdRef.current = e.pointerId;
     currentStrokeRef.current = [coords];
 
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (typeof canvas.setPointerCapture === 'function') {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture errors on synthetic or unsupported pointers
+      }
+    }
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -126,14 +124,16 @@ export default function HandwritingPanel({ onSelectChar, onClose }: HandwritingP
     ctx.moveTo(coords[0], coords[1]);
   };
 
-  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing) return;
-    if (e.cancelable) {
-      e.preventDefault();
-    }
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current || activePointerIdRef.current !== e.pointerId) return;
 
-    const coords = getCoordinates(e);
+    const coords = getCoordinatesFromPoint(e.clientX, e.clientY);
     if (!coords) return;
+
+    const lastPoint = currentStrokeRef.current[currentStrokeRef.current.length - 1];
+    if (lastPoint && lastPoint[0] === coords[0] && lastPoint[1] === coords[1]) {
+      return;
+    }
 
     currentStrokeRef.current.push(coords);
 
@@ -147,14 +147,27 @@ export default function HandwritingPanel({ onSelectChar, onClose }: HandwritingP
     ctx.stroke();
   };
 
-  const handleEnd = () => {
-    if (!isDrawing) return;
-    setIsDrawing(false);
+  const handlePointerEnd = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current || activePointerIdRef.current !== e.pointerId) return;
 
-    if (currentStrokeRef.current.length > 0) {
-      addStroke(currentStrokeRef.current);
+    const canvas = canvasRef.current;
+    if (canvas && typeof canvas.releasePointerCapture === 'function' && canvas.hasPointerCapture(e.pointerId)) {
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture was already released
+      }
     }
+
+    isDrawingRef.current = false;
+    activePointerIdRef.current = null;
+
+    const finishedStroke = currentStrokeRef.current;
     currentStrokeRef.current = [];
+
+    if (finishedStroke.length >= 2) {
+      addStroke(finishedStroke);
+    }
   };
 
   const handleClear = () => {
@@ -207,14 +220,11 @@ export default function HandwritingPanel({ onSelectChar, onClose }: HandwritingP
             ref={canvasRef}
             width={320}
             height={320}
-            className="w-full h-full cursor-crosshair touch-none"
-            onMouseDown={handleStart}
-            onMouseMove={handleMove}
-            onMouseUp={handleEnd}
-            onMouseLeave={handleEnd}
-            onTouchStart={handleStart}
-            onTouchMove={handleMove}
-            onTouchEnd={handleEnd}
+            className="w-full h-full cursor-crosshair touch-none select-none"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
           />
           {!isInitialized && (
             <div className="absolute inset-0 bg-surface/80 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2">

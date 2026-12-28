@@ -115,9 +115,6 @@ export default function SearchBarZh({ onSelectWord, onSearch, onSelectExample }:
   const handleSelect = (word: ZhWord) => {
     lastSubmittedQuery.current = '';
     onSelectWord(word);
-    if (onSearch) {
-      onSearch(word.word);
-    }
     setIsOpen(false);
     setQuery('');
   };
@@ -211,6 +208,7 @@ export default function SearchBarZh({ onSelectWord, onSearch, onSelectExample }:
         <div className="mt-3 relative z-40">
           <RadicalLookupPanel
             onSelectChar={(char) => {
+              lastSubmittedQuery.current = char.trim();
               setQuery(char);
               setActivePanel(null);
               if (onSearch) {
@@ -227,6 +225,7 @@ export default function SearchBarZh({ onSelectWord, onSearch, onSelectExample }:
         <div className="mt-3 relative z-40">
           <HandwritingPanel
             onSelectChar={(char) => {
+              lastSubmittedQuery.current = char.trim();
               setQuery(char);
               setActivePanel(null);
               if (onSearch) {
