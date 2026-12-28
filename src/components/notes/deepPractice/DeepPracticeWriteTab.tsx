@@ -8,6 +8,7 @@ import { useSubscriptionStore } from '@/store/useSubscriptionStore';
 import { useCoinStore } from '@/store/useCoinStore';
 import { getPendingWritingTask, getWritingTaskDetail } from '@/lib/api/coins';
 import { WritingCheckResult } from '@/types/note';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 interface DeepPracticeWriteTabProps {
   vocabulary: string;
@@ -190,7 +191,7 @@ export default function DeepPracticeWriteTab({
       }
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(err.response?.data?.error || "Gặp lỗi khi gửi yêu cầu chấm điểm.");
+      setErrorMsg(getErrorMessage(err, "Gặp lỗi khi gửi yêu cầu chấm điểm."));
       setIsChecking(false);
     }
   };
@@ -215,7 +216,7 @@ export default function DeepPracticeWriteTab({
       } : prev));
     } catch (err: any) {
       console.error(err);
-      setExplainError(err.response?.data?.error || 'Không thể tải giải thích lúc này. Vui lòng thử lại.');
+      setExplainError(getErrorMessage(err, 'Không thể tải giải thích lúc này. Vui lòng thử lại.'));
     } finally {
       setIsExplaining(false);
     }

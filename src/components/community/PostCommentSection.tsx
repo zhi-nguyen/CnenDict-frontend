@@ -8,6 +8,7 @@ import { vi } from 'date-fns/locale';
 import AlertModal from '@/components/AlertModal';
 import ConfirmModal from '@/components/ConfirmModal';
 import { getMediaUrl } from '@/lib/mediaUtils';
+import { getErrorMessage } from '@/lib/errorHelper';
 import UserAvatarContainer from '@/components/UserAvatarContainer';
 
 interface PostCommentSectionProps {
@@ -67,7 +68,7 @@ export const PostCommentSection: React.FC<PostCommentSectionProps> = ({ postId, 
         isOpen: true,
         type: 'error',
         title: 'Lỗi',
-        message: err.response?.data?.detail || 'Không thể đăng bình luận.'
+        message: getErrorMessage(err, 'Không thể đăng bình luận.')
       });
     } finally {
       setSubmitting(false);

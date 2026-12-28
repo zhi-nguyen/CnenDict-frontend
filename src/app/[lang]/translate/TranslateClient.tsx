@@ -10,7 +10,7 @@ import { getGuestId } from '@/lib/guest';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSubscriptionStore } from '@/store/useSubscriptionStore';
 import SpeakerIcon from '@/components/dictionary/SpeakerIcon';
-import { parseApiError } from '@/lib/errorHelper';
+import { parseApiError, getWsErrorMessage } from '@/lib/errorHelper';
 
 interface TranslationRecord {
   original: string;
@@ -123,8 +123,7 @@ export default function TranslateClient() {
         setTranslationPhase('success');
         setCurrentTaskId(null);
       } else if (msg.type === 'translation_failed') {
-        const payload = msg.payload as any;
-        setErrorMsg(payload.error || 'Dịch thuật thất bại');
+        setErrorMsg(getWsErrorMessage(msg.payload, 'Dịch thuật thất bại'));
         setIsLoading(false);
         setTranslationPhase('error');
         setCurrentTaskId(null);

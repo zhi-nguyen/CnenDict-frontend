@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { useCommunityStore } from '@/store/useCommunityStore';
+import { getErrorMessage } from '@/lib/errorHelper';
 import AlertModal from '@/components/AlertModal';
 import Link from 'next/link';
 import { compressImage } from '@/lib/mediaUtils';
@@ -81,7 +82,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
         isOpen: true,
         type: 'error',
         title: 'Lỗi',
-        message: err.response?.data?.detail || 'Đăng bài thất bại. Vui lòng thử lại.'
+        message: getErrorMessage(err, 'Đăng bài thất bại. Vui lòng thử lại.')
       });
     } finally {
       setSubmitting(false);

@@ -8,6 +8,7 @@ import Link from 'next/link';
 import AlertModal from '@/components/AlertModal';
 import ConfirmModal from '@/components/ConfirmModal';
 import { getMediaUrl } from '@/lib/mediaUtils';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 interface CommunityManageTabProps {
   lang: string;
@@ -156,7 +157,7 @@ export const CommunityManageTab: React.FC<CommunityManageTabProps> = ({ lang }) 
         isOpen: true,
         type: 'error',
         title: 'Lỗi',
-        message: err.response?.data?.detail || 'Không thể gửi khiếu nại.'
+        message: getErrorMessage(err, 'Không thể gửi khiếu nại.')
       });
     } finally {
       setSubmittingAppeal(false);

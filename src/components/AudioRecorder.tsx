@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSubscriptionStore } from '@/store/useSubscriptionStore';
 import { useAudioRecording } from '@/hooks/useAudioRecording';
 import { getAudioDurationLimit, getAudioSizeLimitBytes } from '@/lib/subscriptionUtils';
+import { getWsErrorMessage } from '@/lib/errorHelper';
 
 type Status = 'idle' | 'recording' | 'processing' | 'completed' | 'error';
 
@@ -81,7 +82,12 @@ export default function AudioRecorder() {
           clearInterval(pollingInterval);
         } else if (data.status === 'FAILED') {
           setStatus('error');
-          setErrorMessage(data.error_message || 'Processing failed on the server.');
+          setErrorMessage(
+            getWsErrorMessage(
+              { error: data.error_message, error_id: data.error_id },
+              'Xử lý thất bại trên máy chủ. Vui lòng thử lại.'
+            )
+          );
           clearInterval(pollingInterval);
         }
       } catch (error) {
@@ -126,19 +132,22 @@ export default function AudioRecorder() {
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Failed to submit audio');
+        const fallbackMsg = response.status >= 500
+          ? 'Hệ thống đang gặp sự cố. Vui lòng thử lại sau.'
+          : (typeof errData?.error === 'string' ? errData.error : 'Không thể gửi tệp ghi âm.');
+        throw new Error(fallbackMsg);
       }
 
       const data = await response.json();
       if (data.task_id) {
         setTaskId(data.task_id);
       } else {
-        throw new Error('No task ID returned from server');
+        throw new Error('Không thể khởi tạo tác vụ chấm điểm. Vui lòng thử lại.');
       }
     } catch (error: any) {
       console.error('Submission error:', error);
       setStatus('error');
-      setErrorMessage(error.message || 'Failed to submit audio for assessment.');
+      setErrorMessage(getWsErrorMessage({ error: error?.message }, 'Không thể gửi tệp ghi âm để chấm điểm.'));
     }
   };
 

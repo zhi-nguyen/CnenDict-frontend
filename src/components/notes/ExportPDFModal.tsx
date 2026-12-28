@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Loader2 } from 'lucide-react';
 import { djangoClient } from '@/lib/apiClient';
 import { useWebSocket } from '@/hooks/useWebSocket';
-import { getErrorMessage } from '@/lib/errorHelper';
+import { getErrorMessage, getWsErrorMessage } from '@/lib/errorHelper';
 import SmartQueueStatus from '@/components/SmartQueueStatus';
 import { QUEUE_STRATEGIES } from '@/constants/queueStrategies';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -170,7 +170,7 @@ export default function ExportPDFModal({
       triggerDownload(taskId);
     } else if (msg.type === 'pdf_failed') {
       setPhase('error');
-      setErrorMessage(msg.payload?.error || 'Có lỗi xảy ra trong quá trình xuất PDF nền.');
+      setErrorMessage(getWsErrorMessage(msg.payload, 'Có lỗi xảy ra trong quá trình xuất PDF nền.'));
     }
   }, [taskId]);
 
