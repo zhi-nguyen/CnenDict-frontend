@@ -49,8 +49,8 @@ export interface Persona {
 
 export const CONTEXT_SETTINGS = [
   { value: 'wuxia', label: 'Cổ trang / Giang hồ', langs: ['zh'] },
-  { value: 'modern', label: 'Hiện đại / Công sở', langs: ['zh', 'en'] },
-  { value: 'academic', label: 'Học đường / Học thuật', langs: ['zh', 'en'] },
+  { value: 'modern', label: 'Hiện đại / Công sở', langs: ['zh'] },
+  { value: 'academic', label: 'Học đường / Học thuật', langs: ['zh'] },
 ];
 
 export const ROLE_MAP: Record<string, { value: string; label: string }[]> = {
@@ -68,7 +68,7 @@ export const ROLE_MAP: Record<string, { value: string; label: string }[]> = {
     { value: 'Phỏng vấn', label: 'Phỏng vấn xin việc (Job Interview)' },
   ],
   academic: [
-    { value: 'Nghiên cứu sinh', label: 'Giáo sư (Oxford/PKU)' },
+    { value: 'Nghiên cứu sinh', label: 'Giáo sư (PKU)' },
     { value: 'Bạn cùng lớp', label: 'Bạn cùng phòng / Học nhóm' },
   ]
 };

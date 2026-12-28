@@ -247,7 +247,7 @@ export const CommunityManageTab: React.FC<CommunityManageTabProps> = ({ lang }) 
                       <div>
                         <div className="flex justify-between items-start mb-2.5">
                           <span className="px-2 py-0.5 bg-[#c1e8d6] text-[#2a4d40] text-[10px] rounded font-bold uppercase tracking-wider">
-                            {post.lang === 'zh' ? 'Mandarin' : 'English'}
+                            Mandarin
                           </span>
                           <span className="text-slate-400 text-[10px] font-inter">{formatTime(post.created_at)}</span>
                         </div>
@@ -340,7 +340,7 @@ export const CommunityManageTab: React.FC<CommunityManageTabProps> = ({ lang }) 
                             <div className="flex-1 min-w-0 flex flex-col gap-1">
                               <p className="text-[#0b1c30] font-inter text-xs line-clamp-1 pr-2">"{c.content}"</p>
                               <div className="flex items-center gap-2 text-[9px] text-slate-400 font-inter">
-                                <span>Ngôn ngữ: {c.lang === 'zh' ? 'Tiếng Trung' : 'Tiếng Anh'}</span>
+                                <span>Ngôn ngữ: Tiếng Trung</span>
                                 <span>•</span>
                                 <span>Score: {c.score}</span>
                               </div>

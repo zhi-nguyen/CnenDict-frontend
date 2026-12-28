@@ -45,7 +45,7 @@ const fetchSearch = async (query: string, language: string, isAuthenticated: boo
  */
 export function useStudySearch(): UseStudySearchReturn {
   const params = useParams();
-  const language = (params?.lang as string) === 'en' ? 'en' : 'zh';
+  const language = 'zh' as const;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [wordResults, setWordResults] = useState<ZhWord[]>([]);

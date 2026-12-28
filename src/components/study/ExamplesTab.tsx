@@ -12,7 +12,7 @@ interface ExamplesTabProps {
   visibleCount: number;
   onLoadMore: () => void;
   onSearch: (query: string) => void;
-  language?: 'zh' | 'en';
+  language?: 'zh';
 }
 
 /**
@@ -54,24 +54,15 @@ export default function ExamplesTab({
           <div key={idx} className="p-5 bg-hover-bg rounded-2xl border border-outline/50 hover:border-primary/30 transition-colors group">
             <div className="flex items-start justify-between gap-4">
               <div>
-                {language === 'en' ? (
-                  <>
-                    <p className="text-xl font-bold text-primary mb-2 leading-relaxed">{ex.english}</p>
-                    <p className="text-base text-secondary">{ex.vietnamese}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xl font-bold text-primary mb-2 leading-relaxed">{renderClickableHanzi(ex.chinese)}</p>
-                    <p className="text-sm font-semibold text-secondary mb-1 font-mono">{ex.pinyin}</p>
-                    <p className="text-base text-secondary">{ex.vietnamese}</p>
-                  </>
-                )}
+                <p className="text-xl font-bold text-primary mb-2 leading-relaxed">{renderClickableHanzi(ex.chinese)}</p>
+                <p className="text-sm font-semibold text-secondary mb-1 font-mono">{ex.pinyin}</p>
+                <p className="text-base text-secondary">{ex.vietnamese}</p>
               </div>
               <div className="flex gap-2.5 flex-shrink-0 mt-1">
                 <SpeakerIcon
                   audioUrl={ex.audio_url ? `http://localhost${ex.audio_url}` : undefined}
-                  text={language === 'en' ? (ex.english || '') : (ex.chinese || '')}
-                  lang={language === 'en' ? 'en' : 'zh'}
+                  text={ex.chinese || ''}
+                  lang="zh"
                   size={24}
                   className="text-secondary hover:text-primary transition-colors flex-shrink-0 focus:outline-none"
                 />

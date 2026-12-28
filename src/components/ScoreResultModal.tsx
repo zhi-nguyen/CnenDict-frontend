@@ -42,7 +42,7 @@ export default function ScoreResultModal({ isOpen, onClose, data }: ScoreResultM
             <div className="bg-hover-bg rounded-xl p-4 border border-outline/50">
               <span className="text-xs font-bold text-secondary uppercase tracking-widest block mb-1">Văn bản mẫu</span>
               <p className="text-primary font-medium text-lg leading-relaxed">{data.target_text}</p>
-              <span className="text-[10px] text-secondary mt-1 block">Ngôn ngữ: {data.language === 'zh' ? 'Tiếng Trung (Mandarin)' : 'Tiếng Anh'}</span>
+              <span className="text-[10px] text-secondary mt-1 block">Ngôn ngữ: Tiếng Trung (Mandarin)</span>
             </div>
           )}
 

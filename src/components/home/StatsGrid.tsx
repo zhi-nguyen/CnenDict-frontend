@@ -55,7 +55,7 @@ export default function StatsGrid({ language }: StatsGridProps) {
           <h3 className="font-bold text-lg text-primary">Gợi ý bài tập</h3>
         </div>
         <p className="text-secondary text-sm mb-3">
-          {language === 'zh' ? 'Ôn tập HSK 3 — Phần thi nghe' : 'Ôn tập IELTS — Listening Section'}
+          Ôn tập HSK 3 — Phần thi nghe
         </p>
         <Link
           href={`/${language}/exam`}

@@ -80,14 +80,12 @@ export default function DeepPracticeSpeakTab({
     if (!audioBlob) return;
 
     let target = vocabulary;
-    if (lang === 'zh' && !target.endsWith('。')) {
+    if (!target.endsWith('。')) {
       target += '。';
-    } else if (lang === 'en' && !target.endsWith('.')) {
-      target += '.';
     }
 
     try {
-      await queue.submit(audioBlob, lang === 'en' ? 'en' : 'zh', target);
+      await queue.submit(audioBlob, 'zh', target);
     } catch (err) {
       console.error("Audio submit failed:", err);
     }

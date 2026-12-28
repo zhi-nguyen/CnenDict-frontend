@@ -7,7 +7,7 @@ import { apiClient } from '@/lib/apiClient';
 
 interface UsePronunciationScorerReturn {
   /** Triggers the scoring request */
-  scoreAudio: (audioBlob: Blob, targetText?: string, language?: 'en' | 'zh') => Promise<ScoringResponse | null>;
+  scoreAudio: (audioBlob: Blob, targetText?: string, language?: 'zh') => Promise<ScoringResponse | null>;
   /** The latest successful response from the API */
   result: ScoringResponse | null;
   /** Whether a request is currently in-flight */
@@ -44,7 +44,7 @@ export function usePronunciationScorer(): UsePronunciationScorerReturn {
   const scoreAudio = useCallback(async (
     audioBlob: Blob,
     targetText?: string,
-    language?: 'en' | 'zh'
+    language?: 'zh'
   ): Promise<ScoringResponse | null> => {
     setIsLoading(true);
     setError(null);
@@ -52,7 +52,7 @@ export function usePronunciationScorer(): UsePronunciationScorerReturn {
 
     try {
       if (targetText && targetText.trim() !== '') {
-        const lang = language || 'en';
+        const lang = language || 'zh';
         const validation = validateTextInput(targetText.trim(), lang);
         if (!validation.isValid) {
           throw new Error(validation.errorMessage || 'Invalid text input.');

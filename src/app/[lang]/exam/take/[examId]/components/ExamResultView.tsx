@@ -94,16 +94,7 @@ export default function ExamResultView({
   const segmentAudioRef = useRef<HTMLAudioElement | null>(null);
   const [activeSegmentId, setActiveSegmentId] = useState<string | null>(null);
 
-  // Determine exam type
-  const isIelts = exam.level?.toUpperCase().includes('IELTS');
   const totalScore = exam.total_score || 100;
-
-  // Calculate IELTS Band Score dynamically (1.0 to 9.0)
-  const ieltsBand = useMemo(() => {
-    if (!isIelts) return 0;
-    const band = Math.round((score / totalScore) * 9 * 2) / 2;
-    return Math.min(9.0, Math.max(1.0, band));
-  }, [score, totalScore, isIelts]);
 
   // Calculate percentage correct
   const percentCorrect = useMemo(() => {
@@ -287,7 +278,7 @@ export default function ExamResultView({
   const radius = 60;
   const strokeWidth = 10;
   const circumference = 2 * Math.PI * radius;
-  const percentageFill = isIelts ? (ieltsBand / 9.0) * 100 : percentCorrect;
+  const percentageFill = percentCorrect;
   const strokeDashoffset = circumference - (percentageFill / 100) * circumference;
 
   return (
@@ -321,7 +312,7 @@ export default function ExamResultView({
             XiaoYueDict
           </span>
           <span className="hidden md:inline px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider font-mono">
-            {isIelts ? 'Exam Results' : 'Kết quả thi'}
+            Kết quả thi
           </span>
         </div>
 
@@ -329,17 +320,15 @@ export default function ExamResultView({
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsRestartConfirmOpen(true)}
-            className={`bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-full font-bold text-xs transition-all shadow-sm flex items-center justify-center ${isIelts ? 'px-4 py-2 gap-1.5' : 'w-9 h-9'
-              }`}
-            title={isIelts ? 'Restart Test' : 'Làm lại bài'}
+            className="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-full font-bold text-xs transition-all shadow-sm flex items-center justify-center w-9 h-9"
+            title="Làm lại bài"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
           <button
             onClick={handleBackToHome}
-            className={`bg-slate-900 hover:bg-slate-800 text-white rounded-full font-bold text-xs transition-all shadow-sm flex items-center justify-center ${isIelts ? 'px-4 py-2 gap-1.5' : 'w-9 h-9'
-              }`}
-            title={isIelts ? 'Back to list' : 'Quay về'}
+            className="bg-slate-900 hover:bg-slate-800 text-white rounded-full font-bold text-xs transition-all shadow-sm flex items-center justify-center w-9 h-9"
+            title="Quay về"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -354,7 +343,7 @@ export default function ExamResultView({
               Báo cáo kết quả • Analysis Report
             </span>
             <h1 className="text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight leading-tight">
-              {isIelts ? 'Exam Results' : 'Kết Quả Thi'}
+              Kết Quả Thi
             </h1>
             <p className="text-sm text-slate-500 font-medium font-inter mt-1.5">
               {exam.exam_name} • Hoàn thành ngày {completedDate}
@@ -373,10 +362,6 @@ export default function ExamResultView({
             <div className="relative w-40 h-40 flex items-center justify-center mb-6">
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
                 <defs>
-                  <linearGradient id="ieltsGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#3B82F6" />
-                    <stop offset="100%" stopColor="#8B5CF6" />
-                  </linearGradient>
                   <linearGradient id="hskGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#10B981" />
                     <stop offset="100%" stopColor="#059669" />
@@ -397,7 +382,7 @@ export default function ExamResultView({
                   cy="80"
                   r={radius}
                   className="transition-all duration-1000 ease-out"
-                  stroke={isIelts ? 'url(#ieltsGradient)' : 'url(#hskGradient)'}
+                  stroke="url(#hskGradient)"
                   strokeWidth={strokeWidth}
                   fill="transparent"
                   strokeDasharray={circumference}
@@ -408,34 +393,24 @@ export default function ExamResultView({
               {/* Inner score label */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                 <span className="text-4xl font-black text-slate-800 tracking-tight">
-                  {isIelts ? ieltsBand.toFixed(1) : score}
+                  {score}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">
-                  {isIelts ? 'Overall Band' : `TỔNG ĐIỂM`}
+                  TỔNG ĐIỂM
                 </span>
-                {!isIelts && (
-                  <span className="text-[10px] text-slate-400 font-semibold mt-0.5">
-                    / {totalScore}
-                  </span>
-                )}
+                <span className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                  / {totalScore}
+                </span>
               </div>
             </div>
 
             {/* Performance status & message */}
             <div className="space-y-1">
               <h3 className="text-xl font-bold text-slate-800">
-                {isIelts ? (
-                  ieltsBand >= 7.5 ? 'Good Progress' : ieltsBand >= 6.0 ? 'Moderate Level' : 'Needs Practice'
-                ) : (
-                  passed ? 'Excellent Result!' : 'Cần cố gắng thêm!'
-                )}
+                {passed ? 'Xuất sắc!' : 'Cần cố gắng thêm!'}
               </h3>
               <p className="text-xs text-slate-500 font-medium font-inter max-w-[240px] leading-relaxed">
-                {isIelts ? (
-                  `You performed better than ${percentile}% of students this month.`
-                ) : (
-                  `${exam.level} • Đạt tỉ lệ chính xác ${percentCorrect}%`
-                )}
+                {`${exam.level} • Đạt tỉ lệ chính xác ${percentCorrect}%`}
               </p>
             </div>
           </div>
@@ -444,7 +419,7 @@ export default function ExamResultView({
           <div className="col-span-1 md:col-span-8 bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col justify-between">
             <div className="flex items-center justify-between mb-6 pb-2 border-b border-slate-100">
               <h2 className="text-lg font-bold text-slate-800">
-                {isIelts ? 'Sectional Performance' : 'Skills Breakdown'}
+                Chi tiết kỹ năng
               </h2>
               <span className="text-xs font-bold text-slate-400 font-inter uppercase">
                 {aggregatedSections.length} Phần đánh giá
@@ -474,7 +449,7 @@ export default function ExamResultView({
 
                       {/* Metric score info */}
                       <span className={`text-base font-extrabold ${style.text}`}>
-                        {isIelts ? `${section.percentage}%` : `${section.correctPoints}/${section.totalPoints}`}
+                        {`${section.correctPoints}/${section.totalPoints}`}
                       </span>
                     </div>
 
@@ -502,7 +477,7 @@ export default function ExamResultView({
         <div className="w-full bg-white border border-slate-100 rounded-[2rem] p-4 md:p-8 shadow-sm">
           <div className="mb-6">
             <h2 className="text-xl font-bold text-slate-800 mb-2">
-              {isIelts ? 'Detailed Question Review' : 'Chi tiết bài làm'}
+              Chi tiết bài làm
             </h2>
             <p className="text-xs text-slate-400 font-semibold font-inter">
               Xem lại từng câu hỏi, đáp án đã làm và giải thích chi tiết.
@@ -570,7 +545,7 @@ export default function ExamResultView({
                     setLightboxImage={setLightboxImage}
                     setLightboxZoom={setLightboxZoom}
                     showExplanationAfter="exam_submitted"
-                    variant={isIelts ? 'en' : 'zh'}
+                    variant="zh"
                   />
                 );
               })}

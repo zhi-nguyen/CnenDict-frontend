@@ -38,7 +38,7 @@ const FEATURES = [
   },
   {
     icon: "school",
-    title: "Luyện thi HSK & IELTS",
+    title: "Luyện thi HSK",
     desc: "Kho đề thi phong phú với bộ đếm thời gian, chấm điểm tự động, phân tích chi tiết từng câu hỏi và theo dõi tiến trình.",
     gradient: "from-rose-500 to-pink-400",
     bgGlow: "bg-rose-500/10",
@@ -46,7 +46,7 @@ const FEATURES = [
   {
     icon: "translate",
     title: "Dịch thuật thông minh",
-    desc: "Dịch văn bản Trung-Việt, Anh-Việt song song. Khi không tìm thấy trong kho dữ liệu, AI sẽ tự động dịch và lưu kết quả.",
+    desc: "Dịch văn bản Trung-Việt song song. Khi không tìm thấy trong kho dữ liệu, AI sẽ tự động dịch và lưu kết quả.",
     gradient: "from-indigo-500 to-blue-400",
     bgGlow: "bg-indigo-500/10",
   },
@@ -140,7 +140,7 @@ export default function AboutPage() {
               Cnen<span className="bg-gradient-to-r from-indigo-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">Dict</span>
             </h1>
             <p className="text-lg md:text-xl text-slate-300 max-w-lg mx-auto leading-relaxed font-light">
-              Hệ thống từ điển và luyện tập ngôn ngữ thông minh — đồng hành cùng bạn chinh phục tiếng Trung & tiếng Anh.
+              Hệ thống từ điển và luyện tập tiếng Trung thông minh — đồng hành cùng bạn chinh phục HSK.
             </p>
           </div>
 
@@ -168,7 +168,7 @@ export default function AboutPage() {
 
             <div className="space-y-4 text-sm text-secondary leading-relaxed">
               <p>
-                <strong className="text-primary">CnenDict</strong> được xây dựng với sứ mệnh mang lại giải pháp học tập ngoại ngữ <em>toàn diện, hiệu quả và cá nhân hóa</em> nhất cho người Việt Nam. Chúng tôi tin rằng công nghệ AI có thể phá bỏ rào cản ngôn ngữ, biến việc học tiếng Trung và tiếng Anh trở nên trực quan, thú vị và đạt kết quả thực sự.
+                <strong className="text-primary">CnenDict</strong> được xây dựng với sứ mệnh mang lại giải pháp học tập tiếng Trung <em>toàn diện, hiệu quả và cá nhân hóa</em> nhất cho người Việt Nam. Chúng tôi tin rằng công nghệ AI có thể phá bỏ rào cản ngôn ngữ, biến việc học tiếng Trung trở nên trực quan, thú vị và đạt kết quả thực sự.
               </p>
               <p>
                 Không đơn thuần là một ứng dụng từ điển, CnenDict là <strong className="text-primary">hệ sinh thái học tập</strong> tích hợp tra cứu, luyện nói, luyện viết, flashcard và luyện thi — tất cả được hỗ trợ bởi trí tuệ nhân tạo thế hệ mới để cá nhân hóa lộ trình học theo năng lực và mục tiêu của từng người dùng.

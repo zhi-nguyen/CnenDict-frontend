@@ -131,7 +131,7 @@ export default function CommunityRulesPage() {
             <Section number="Điều 2" title="Quy Tắc Ứng Xử Cộng Đồng (Code of Conduct)">
               <div className="space-y-3">
                 <p>
-                  <strong>• Tinh thần học tập:</strong> Cộng đồng CnenDict được xây dựng thuần túy cho mục đích học tập tiếng Trung và tiếng Anh. Mọi tương tác phải dựa trên tinh thần tôn trọng, xây dựng và hỗ trợ lẫn nhau.
+                  <strong>• Tinh thần học tập:</strong> Cộng đồng CnenDict được xây dựng thuần túy cho mục đích học tập tiếng Trung. Mọi tương tác phải dựa trên tinh thần tôn trọng, xây dựng và hỗ trợ lẫn nhau.
                 </p>
                 <p>
                   <strong>• Ngôn từ chuẩn mực:</strong> Tuyệt đối không sử dụng ngôn từ tục tĩu, thô tục, tiếng lóng mang tính xúc phạm hoặc cố tình lách luật bằng các ký tự biến điệu khi tham gia bình luận trên từ điển hoặc diễn đàn.

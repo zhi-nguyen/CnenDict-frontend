@@ -89,7 +89,7 @@ export default function DeepPracticeVocabTab({
   onMarkMastered,
 }: DeepPracticeVocabTabProps) {
   const handlePlayTTS = () => {
-    playTTSWithClientCache(vocabulary, lang === 'en' ? 'en' : 'zh');
+    playTTSWithClientCache(vocabulary, 'zh');
   };
 
   return (

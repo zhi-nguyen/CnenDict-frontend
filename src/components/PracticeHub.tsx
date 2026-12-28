@@ -50,14 +50,14 @@ function audioBufferToWav(buffer: AudioBuffer): Blob {
 
 interface PracticeHubProps {
   word: ZhWord | null;
-  language?: 'en' | 'zh';
+  language?: 'zh';
   hideHeader?: boolean;
 }
 
 export default function PracticeHub({ word, language, hideHeader }: PracticeHubProps) {
   const queue = useSmartQueue();
   const params = useParams();
-  const lang = language || (((params?.lang as string) || 'zh') as 'en' | 'zh');
+  const lang = language || 'zh';
 
   const { usageData, fetchUsage } = useSubscriptionStore();
   const { logActivity } = useGamificationStore();
@@ -213,12 +213,8 @@ export default function PracticeHub({ word, language, hideHeader }: PracticeHubP
 
         const isSentence = word?.part_of_speech.includes('sentence');
         let target = word?.word;
-        if (target && isSentence) {
-          if (lang === 'zh' && !target.endsWith('。')) {
-            target += '。';
-          } else if (lang === 'en' && !target.endsWith('.')) {
-            target += '.';
-          }
+        if (target && isSentence && !target.endsWith('。')) {
+          target += '。';
         }
 
         try {

@@ -114,7 +114,7 @@ export type QueuePhase =
 
 export interface UseSmartQueueReturn {
   /** Submit audio for scoring through the Django gateway */
-  submit: (audioBlob: Blob, language: 'en' | 'zh', targetText?: string) => Promise<void>;
+  submit: (audioBlob: Blob, language: 'zh', targetText?: string) => Promise<void>;
   /** Current phase of the queue lifecycle */
   phase: QueuePhase;
   /** Queue position (0 = not in queue or being processed) */
@@ -166,7 +166,7 @@ export function useSmartQueue(): UseSmartQueueReturn {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuthStore();
   const lastSubmissionRef = useRef<{
     audioBlob: Blob;
-    language: 'en' | 'zh';
+    language: 'zh';
     targetText?: string;
   } | null>(null);
 
@@ -277,7 +277,7 @@ export function useSmartQueue(): UseSmartQueueReturn {
 
   const submit = useCallback(async (
     audioBlob: Blob,
-    language: 'en' | 'zh',
+    language: 'zh',
     targetText?: string,
   ) => {
     if (isAuthLoading) {

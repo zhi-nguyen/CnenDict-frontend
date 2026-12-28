@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-type UiLanguage = 'vi' | 'en';
+type UiLanguage = 'vi';
 
 interface LanguageState {
   uiLanguage: UiLanguage;

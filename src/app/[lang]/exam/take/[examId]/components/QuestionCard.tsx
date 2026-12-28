@@ -24,7 +24,7 @@ interface QuestionCardProps {
   setLightboxZoom: (zoom: number) => void;
   onScrollToSection?: () => void;
   showExplanationAfter: string;
-  variant: 'zh' | 'en';
+  variant: 'zh';
   onFocus?: () => void;
   idPrefix?: string;
 }

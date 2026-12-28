@@ -108,12 +108,12 @@ export default function TermsPage() {
           <Section number="Điều 3" title="Mô tả dịch vụ">
             <p>CnenDict cung cấp các dịch vụ học tập ngôn ngữ bao gồm nhưng không giới hạn:</p>
             <ul className="list-disc list-inside space-y-1.5 pl-2 text-justify">
-              <li><strong className="text-primary">Tra cứu từ điển:</strong> Từ điển Trung-Việt, Anh-Việt với giải nghĩa, bính âm, ví dụ và stroke order.</li>
+              <li><strong className="text-primary">Tra cứu từ điển:</strong> Từ điển Trung-Việt với giải nghĩa, bính âm, ví dụ và stroke order.</li>
               <li><strong className="text-primary">Dịch thuật thông minh:</strong> Dịch văn bản đa ngôn ngữ, có hỗ trợ AI khi không tìm thấy trong cơ sở dữ liệu.</li>
               <li><strong className="text-primary">Luyện nói:</strong> Ghi âm và chấm điểm phát âm bằng công nghệ nhận dạng giọng nói.</li>
               <li><strong className="text-primary">Luyện viết:</strong> Viết câu tự do và nhận phản hồi ngữ pháp từ AI.</li>
               <li><strong className="text-primary">Flashcard & Bài tập:</strong> Hệ thống flashcard với bài tập reading/listening được sinh tự động.</li>
-              <li><strong className="text-primary">Luyện thi:</strong> Kho đề thi HSK, IELTS với chấm điểm và phân tích.</li>
+              <li><strong className="text-primary">Luyện thi:</strong> Kho đề thi HSK với chấm điểm và phân tích.</li>
               <li><strong className="text-primary">Text-to-Speech:</strong> Chuyển văn bản thành giọng nói phát âm chuẩn.</li>
             </ul>
           </Section>

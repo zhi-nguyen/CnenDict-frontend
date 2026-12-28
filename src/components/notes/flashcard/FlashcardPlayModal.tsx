@@ -136,7 +136,7 @@ export default function FlashcardPlayModal({
           const nextIdx = currentIndex + i;
           if (nextIdx < sessionWords.length) {
             const nextWord = sessionWords[nextIdx];
-            prefetchTTS(nextWord.vocabulary, lang === 'en' ? 'en' : 'zh');
+            prefetchTTS(nextWord.vocabulary, 'zh');
           }
         }
       }, 600);
@@ -193,7 +193,7 @@ export default function FlashcardPlayModal({
     setIsPlayingAudio(true);
     playTTSWithClientCache(
       wordText,
-      lang === 'en' ? 'en' : 'zh',
+      'zh',
       undefined,
       () => setIsPlayingAudio(false)
     ).catch((err) => {
@@ -241,7 +241,7 @@ export default function FlashcardPlayModal({
 
     let newSessionId: string | null = null;
     try {
-      const response = await createStudySession(shuffled.map(w => w.id), lang === 'en' ? 'en' : 'zh');
+      const response = await createStudySession(shuffled.map(w => w.id), 'zh');
       newSessionId = response.session_id;
       setSessionId(newSessionId);
     } catch (err) {
@@ -273,7 +273,7 @@ export default function FlashcardPlayModal({
     // Batch trigger/check TTS for remaining words
     if (voiceName !== 'browser_base' && shuffled.length > 1) {
       const remainingWords = shuffled.slice(1).map(w => w.vocabulary);
-      batchTriggerTTS(remainingWords, voiceName, lang === 'en' ? 'en' : 'zh');
+      batchTriggerTTS(remainingWords, voiceName, 'zh');
     }
   };
 

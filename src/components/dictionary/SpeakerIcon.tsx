@@ -6,7 +6,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 interface SpeakerIconProps {
   audioUrl?: string; // direct audio URL (e.g. from examples or DB)
   text: string;      // text to play via TTS or synthesis
-  lang: 'zh' | 'en';
+  lang: 'zh';
   className?: string;
   size?: number; // size in pixels
   variant?: 'lucide' | 'material';

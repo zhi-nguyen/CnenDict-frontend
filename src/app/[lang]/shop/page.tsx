@@ -120,7 +120,7 @@ const ConfettiCanvas = ({ active }: { active: boolean }) => {
 export default function ShopPage() {
   const params = useParams();
   const router = useRouter();
-  const lang = (params?.lang as 'zh' | 'en') || 'zh';
+  const lang = 'zh' as const;
 
   const { wallets, fetchWalletBalances, shopItems: items, isLoadingShopItems: isLoadingItems, fetchShopItems } = useCoinStore();
   const { isAuthenticated } = useAuthStore();
