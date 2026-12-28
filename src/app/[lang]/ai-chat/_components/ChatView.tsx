@@ -256,7 +256,9 @@ export default function ChatView({
                     </div>
                     {msg.pinyin && (
                       <div>
-                        <span className="text-slate-600 text-sm italic select-all">/{msg.pinyin}/</span>
+                        <span className="text-slate-600 text-sm italic select-all">
+                          {msg.pinyin.startsWith('/') && msg.pinyin.endsWith('/') ? msg.pinyin : `/${msg.pinyin}/`}
+                        </span>
                       </div>
                     )}
                     {msg.translation && (

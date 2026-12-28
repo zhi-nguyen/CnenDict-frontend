@@ -17,7 +17,7 @@ export const ForumFeed: React.FC<ForumFeedProps> = ({ lang }) => {
   const { user } = useAuthStore();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-  const [activeFilter, setActiveFilter] = useState<'all' | 'zh' | 'en'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'zh'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [reportConfig, setReportConfig] = useState<{
@@ -105,15 +105,6 @@ export const ForumFeed: React.FC<ForumFeedProps> = ({ lang }) => {
               }`}
           >
             Tiếng Trung (Mandarin)
-          </button>
-          <button
-            onClick={() => setActiveFilter('en')}
-            className={`whitespace-nowrap px-6 py-2 rounded-full font-lexend text-xs sm:text-sm font-semibold transition-all duration-300 shadow-sm ${activeFilter === 'en'
-              ? 'bg-[#1d2b3e] text-white'
-              : 'bg-white border border-[#E2E8F0] text-[#44474c] hover:bg-[#F1F5F9]'
-              }`}
-          >
-            Tiếng Anh (English)
           </button>
         </div>
       </div>

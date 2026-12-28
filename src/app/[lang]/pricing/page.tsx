@@ -297,7 +297,7 @@ export default function PricingPage() {
               Nâng cấp gói tài khoản
             </h1>
             <p className="text-secondary text-sm md:text-base leading-relaxed mb-6">
-              Mở khóa sức mạnh học tiếng Trung & tiếng Anh toàn diện với hỗ trợ AI tối tân, tăng giới hạn dung lượng và xuất sổ tay thông minh.
+              Mở khóa sức mạnh học tiếng Trung toàn diện với hỗ trợ AI tối tân, tăng giới hạn dung lượng và xuất sổ tay thông minh.
             </p>
 
             {/* VAT Toggle */}

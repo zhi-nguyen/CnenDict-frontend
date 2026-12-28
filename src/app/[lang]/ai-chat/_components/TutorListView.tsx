@@ -86,7 +86,7 @@ export default function TutorListView({
                     </div>
                     
                     <p className="text-[12px] text-secondary truncate mt-0.5">
-                      {p.context_setting === 'wuxia' ? 'Cổ trang' : p.context_setting === 'academic' ? 'Học đường' : 'Hiện đại'} • {p.learning_language === 'zh' ? 'Tiếng Trung' : 'Tiếng Anh'}
+                      {p.context_setting === 'wuxia' ? 'Cổ trang' : p.context_setting === 'academic' ? 'Học đường' : 'Hiện đại'} • Tiếng Trung
                     </p>
                     <p className="text-[11px] text-slate-400 truncate mt-1 italic">
                       {p.personality_desc || 'Sẵn sàng bắt đầu bài học mới'}

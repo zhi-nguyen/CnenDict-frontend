@@ -5,7 +5,7 @@ export type AudioStatus = 'idle' | 'loading' | 'playing';
 interface AudioState {
   activeKey: string | null;
   status: AudioStatus;
-  play: (key: string, url: string, fallbackText?: string, fallbackLang?: 'zh' | 'en', voice?: string) => Promise<void>;
+  play: (key: string, url: string, fallbackText?: string, fallbackLang?: 'zh', voice?: string) => Promise<void>;
   stop: () => void;
 }
 
@@ -16,7 +16,7 @@ export const useAudioStore = create<AudioState>((set, get) => ({
   activeKey: null,
   status: 'idle',
 
-  play: async (key: string, url: string, fallbackText?: string, fallbackLang?: 'zh' | 'en', voice?: string) => {
+  play: async (key: string, url: string, fallbackText?: string, fallbackLang?: 'zh', voice?: string) => {
     // If the clicked key is already active, stop playing
     if (globalActiveKey === key) {
       get().stop();

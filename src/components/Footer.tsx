@@ -23,7 +23,7 @@ export default function Footer() {
             © {new Date().getFullYear()} CnenDict. All rights reserved.
           </span>
           <span className="text-xs text-secondary/70">
-            Ứng dụng hỗ trợ học tiếng Trung & tiếng Anh toàn diện.
+            Ứng dụng hỗ trợ học tiếng Trung toàn diện.
           </span>
         </div>
 

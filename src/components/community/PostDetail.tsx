@@ -146,7 +146,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({ postId, lang }) => {
     }
   };
 
-  const langTagLabel = currentPost.lang === 'zh' ? 'Mandarin' : 'English';
+  const langTagLabel = 'Mandarin';
 
   return (
     <>

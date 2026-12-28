@@ -10,11 +10,11 @@ import QueryProvider from '@/context/QueryProvider'
 
 export const metadata: Metadata = {
   title: 'CnenDict — Pronunciation Assessment',
-  description: 'Pronunciation scoring for English and Chinese. Get word-level feedback in 5 seconds.',
-  keywords: ['pronunciation', 'scoring', 'English', 'Chinese', 'Mandarin', 'HSK', 'IELTS'],
+  description: 'Pronunciation scoring for Chinese (Mandarin). Get character-level feedback in 5 seconds.',
+  keywords: ['pronunciation', 'scoring', 'Chinese', 'Mandarin', 'HSK'],
   openGraph: {
     title: 'CnenDict — Pronunciation Assessment',
-    description: 'Pronunciation scoring for English and Chinese.',
+    description: 'Pronunciation scoring for Chinese (Mandarin).',
     type: 'website',
   },
 }

@@ -12,7 +12,7 @@ interface AudioPlayerCardProps {
   onPlay: () => void;
   onPause: () => void;
   formatTime: (seconds: number) => string;
-  variant: 'zh' | 'en';
+  variant: 'zh';
 }
 
 export default function AudioPlayerCard({

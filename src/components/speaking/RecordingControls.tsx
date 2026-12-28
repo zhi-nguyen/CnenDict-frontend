@@ -10,7 +10,7 @@ interface RecordingControlsProps {
   hasSpellErrors: boolean | null | undefined;
   isPlayingPlayback: boolean;
   targetText: string;
-  language: 'zh' | 'en';
+  language: 'zh';
   fileInputRef: React.RefObject<HTMLInputElement>;
   onMouseDown: (e: React.MouseEvent) => void;
   onMouseUp: (e: React.MouseEvent) => void;
@@ -154,8 +154,8 @@ export default function RecordingControls({
               Đang xác thực tài khoản...
             </span>
           ) : targetText.trim()
-            ? `Chấm điểm Read-Aloud (${language === 'en' ? 'EN' : 'ZH'})`
-            : `Chấm điểm tự do (${language === 'en' ? 'EN' : 'ZH'})`}
+            ? 'Chấm điểm Read-Aloud (ZH)'
+            : 'Chấm điểm tự do (ZH)'}
         </button>
       )}
     </div>

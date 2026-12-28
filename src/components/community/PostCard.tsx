@@ -97,7 +97,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post, lang, onReportClick, o
     }
   };
 
-  const langTagLabel = post.lang === 'zh' ? 'Mandarin' : 'English';
+  const langTagLabel = 'Mandarin';
 
   return (
     <>

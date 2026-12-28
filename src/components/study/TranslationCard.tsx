@@ -41,68 +41,40 @@ export default function TranslationCard({
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const { isAuthenticated } = useAuthStore();
 
-  const params = useParams();
-  const lang = (params?.lang as 'zh' | 'en') === 'en' ? 'en' : 'zh';
+  const lang = 'zh' as const;
   const isSystemTranslation = isExactMatch || translationSource === 'database';
-
-  // Helper to detect Vietnamese diacritics
-  const hasVietnamese = (str: string) => {
-    const viPattern = /[àáảãạâầấẩẫậăằắẳẵặèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠÂẦẤẨẪẬĂẰẮẲẴẶÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỔỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỸĐ]/;
-    return viPattern.test(str);
-  };
 
   // Helper to detect Chinese characters
   const hasChinese = (str: string) => {
     return /[\u4e00-\u9fa5]/.test(str);
   };
 
-  // Check eligibility for adding to notebook (<= 14 chars/words)
+  // Check eligibility for adding to notebook (<= 14 chars)
   const isEligibleForNotebook = (() => {
-    if (lang === 'zh') {
-      const chineseText = hasChinese(sentenceText) ? sentenceText : translationVi;
-      return chineseText.length <= 14;
-    } else {
-      const englishText = !hasVietnamese(sentenceText) ? sentenceText : translationVi;
-      const wordCount = englishText.split(/\s+/).filter(Boolean).length;
-      return wordCount <= 14;
-    }
+    const chineseText = hasChinese(sentenceText) ? sentenceText : translationVi;
+    return chineseText.length <= 14;
   })();
 
   // Construct notebook word object dynamically based on source/target
   const notebookWordData = (() => {
-    if (lang === 'zh') {
-      if (hasChinese(sentenceText)) {
-        return {
-          word: sentenceText,
-          pinyin: pinyin || '',
-          translation_vi: translationVi
-        };
-      } else {
-        return {
-          word: translationVi,
-          pinyin: pinyin || '',
-          translation_vi: sentenceText
-        };
-      }
-    } else {
-      if (!hasVietnamese(sentenceText)) {
-        return {
-          word: sentenceText,
-          translation_vi: translationVi
-        };
-      } else {
-        return {
-          word: translationVi,
-          translation_vi: sentenceText
-        };
-      }
+    if (hasChinese(sentenceText)) {
+      return {
+        word: sentenceText,
+        pinyin: pinyin || '',
+        translation_vi: translationVi
+      };
     }
+    return {
+      word: translationVi,
+      pinyin: pinyin || '',
+      translation_vi: sentenceText
+    };
   })();
 
   // Determine if sentenceText is target language
-  const isSentenceTarget = lang === 'en' ? !hasVietnamese(sentenceText) : hasChinese(sentenceText);
+  const isSentenceTarget = hasChinese(sentenceText);
   // Determine if translationVi is target language
-  const isTranslationTarget = lang === 'en' ? !hasVietnamese(translationVi) : hasChinese(translationVi);
+  const isTranslationTarget = hasChinese(translationVi);
 
   return (
     <div className="bg-surface border border-outline rounded-[1.5rem] p-8 shadow-sm">

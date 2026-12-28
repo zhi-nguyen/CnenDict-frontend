@@ -172,13 +172,13 @@ export default function Sidebar() {
     if (item.href === '/exam') {
       return {
         ...item,
-        label: language === 'zh' ? 'Luyện Thi HSK' : 'Luyện Thi IELTS',
+        label: 'Luyện Thi HSK',
       };
     }
     if (item.href === '/ai-chat') {
       return {
         ...item,
-        label: language === 'zh' ? 'Ai Chat' : 'AI Chat',
+        label: 'AI Chat',
       };
     }
     return item;

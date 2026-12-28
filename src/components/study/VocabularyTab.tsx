@@ -120,7 +120,7 @@ export default function VocabularyTab({
   // Case A: Sentence Query (Sentence Translation + optional word results breakdown)
   if (isSentenceQuery) {
     const sentenceText = exactExampleMatch
-      ? (exactExampleMatch.chinese || exactExampleMatch.english || searchQuery)
+      ? (exactExampleMatch.chinese || searchQuery)
       : searchQuery;
 
     return (

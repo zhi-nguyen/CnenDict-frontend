@@ -12,7 +12,7 @@ interface QuestionSectionProps {
   isSubmitted: boolean;
   activeSegmentId: string | null;
   showExplanationAfter: string;
-  variant: 'zh' | 'en';
+  variant: 'zh';
   playSegmentAudio: (questionId: string, start: string, end: string, audioUrl?: string) => void;
   setLightboxImage: (url: string | null) => void;
   setLightboxZoom: (zoom: number) => void;

@@ -10,7 +10,7 @@ interface ExamCardProps {
   exam: Exam;
   examState: ExamState | null;
   language: string;
-  variant: 'zh' | 'en';
+  variant: 'zh';
   onStartOver: (examId: number) => void;
 }
 
@@ -35,9 +35,6 @@ export default function ExamCard({
     }
     if (clean.includes('TOCFL')) {
       return 'Nghe, Đọc';
-    }
-    if (clean.includes('IELTS')) {
-      return 'Nghe, Nói, Đọc, Viết';
     }
     return 'Nghe, Đọc';
   };
@@ -64,11 +61,6 @@ export default function ExamCard({
     <div
       className={`relative rounded-[1.5rem] p-5 flex flex-col justify-between w-full max-w-[360px] min-h-[240px] border shadow-sm transition-all duration-300 group hover:shadow-md hover:scale-[1.01] ${cardBgStyle}`}
     >
-      {/* Decorative gradient overlay for IELTS variant */}
-      {variant === 'en' && (
-        <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-[#6366F1]/10 to-[#8B5CF6]/5 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-300" />
-      )}
-
       <div className="flex flex-col h-full justify-between z-10">
         <div>
           <div className="flex justify-between items-start gap-2 mb-2">
