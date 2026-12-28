@@ -8,6 +8,7 @@ import { vi } from 'date-fns/locale';
 import AlertModal from '@/components/AlertModal';
 import ConfirmModal from '@/components/ConfirmModal';
 import { getMediaUrl } from '@/lib/mediaUtils';
+import { getErrorMessage } from '@/lib/errorHelper';
 import UserAvatarContainer from '@/components/UserAvatarContainer';
 
 interface WordCommentSectionProps {
@@ -72,7 +73,7 @@ export const WordCommentSection: React.FC<WordCommentSectionProps> = ({ wordId, 
         isOpen: true,
         type: 'error',
         title: 'Lỗi',
-        message: err.response?.data?.detail || 'Không thể gửi bình luận.'
+        message: getErrorMessage(err, 'Không thể gửi bình luận.')
       });
     } finally {
       setContent('');

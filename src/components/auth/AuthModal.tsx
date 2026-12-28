@@ -16,6 +16,7 @@ import {
   signOut
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { getErrorMessage } from '@/lib/errorHelper';
 
 export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const params = useParams();
@@ -163,7 +164,7 @@ export default function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClos
     } catch (err: any) {
       console.error('Google Auth Error:', err);
       if (err.code !== 'auth/popup-closed-by-user') {
-        setError(err.message || 'Không thể đăng nhập bằng Google.');
+        setError(getErrorMessage(err, 'Không thể đăng nhập bằng Google.'));
       }
     } finally {
       setLoading(false);

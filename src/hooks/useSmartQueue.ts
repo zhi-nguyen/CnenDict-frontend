@@ -12,6 +12,7 @@ import { useWebSocket } from './useWebSocket';
 import { getGuestId } from '@/lib/guest';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSubscriptionStore } from '@/store/useSubscriptionStore';
+import { getErrorMessage, getWsErrorMessage } from '@/lib/errorHelper';
 
 /**
  * Validates audio duration asynchronously using Audio element with a 3s timeout.
@@ -233,7 +234,7 @@ export function useSmartQueue(): UseSmartQueueReturn {
       }
     } else if (msg.type === 'score_failed') {
       setPhase('error');
-      setErrorMessage(translateErrorMessage(msg.payload.error || 'Processing failed on the server.'));
+      setErrorMessage(getWsErrorMessage(msg.payload, 'Xử lý thất bại trên máy chủ. Vui lòng thử lại.'));
       setErrorType('processing');
     }
   }, [taskId]);
@@ -383,12 +384,11 @@ export function useSmartQueue(): UseSmartQueueReturn {
       let errType: 'network' | 'validation' | 'processing' | 'rate_limit' = 'network';
       
       if (err && err.isRateLimited) {
-        message = err.message;
+        message = getErrorMessage(err);
         errType = 'rate_limit';
       } else if (err.response) {
         const status = err.response.status;
-        const data = err.response.data;
-        message = data?.error || data?.message || data?.detail || err.message;
+        message = getErrorMessage(err, 'Không thể gửi tệp ghi âm. Vui lòng thử lại.');
         if (status === 400 || status === 422) {
           errType = 'validation';
         } else if (status === 429) {
@@ -399,14 +399,14 @@ export function useSmartQueue(): UseSmartQueueReturn {
           errType = 'processing';
         }
       } else if (err instanceof Error) {
-        message = err.message;
         const isNet = /network|fetch|timeout|cors|connect/i.test(err.message);
         const isVal = /giới hạn|định dạng|duration|thời lượng|dung lượng|giây|timeout/i.test(err.message);
         errType = isNet ? 'network' : (isVal ? 'validation' : 'processing');
+        message = isVal ? err.message : getErrorMessage(err, 'Không thể gửi tệp ghi âm. Vui lòng thử lại.');
       }
       
       setPhase('error');
-      setErrorMessage(translateErrorMessage(message));
+      setErrorMessage(message);
       setErrorType(errType);
       console.error('[useSmartQueue] Submit failed:', err);
     }

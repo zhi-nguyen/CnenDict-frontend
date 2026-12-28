@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { Flag, X, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { createReport, CreateReportPayload } from '@/lib/api/reports';
 import { getGuestId } from '@/lib/guest';
+import { getErrorMessage } from '@/lib/errorHelper';
 import AlertModal from '@/components/AlertModal';
 
 interface ReportModalProps {
@@ -120,10 +121,8 @@ export default function ReportModal({
     } catch (err: any) {
       if (err.response?.status === 409) {
         setErrorMsg('Bạn đã gửi báo cáo cho nội dung này trước đó rồi.');
-      } else if (err.response?.data?.detail) {
-        setErrorMsg(err.response.data.detail);
       } else {
-        setErrorMsg('Có lỗi xảy ra khi gửi báo cáo. Vui lòng thử lại sau.');
+        setErrorMsg(getErrorMessage(err, 'Có lỗi xảy ra khi gửi báo cáo. Vui lòng thử lại sau.'));
       }
     } finally {
       setIsSubmitting(false);

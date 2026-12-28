@@ -11,6 +11,7 @@ import {
   ShopItem
 } from '@/lib/api/coins';
 import { apiClient } from '@/lib/apiClient';
+import { getErrorMessage } from '@/lib/errorHelper';
 import AlertModal from '@/components/AlertModal';
 
 // --- Custom Confetti Effect ---
@@ -272,7 +273,7 @@ export default function ShopPage() {
 
     } catch (err: any) {
       console.error(err);
-      showAlert('error', 'Giao dịch thất bại', err.response?.data?.error || 'Giao dịch thất bại. Vui lòng kiểm tra lại số dư.');
+      showAlert('error', 'Giao dịch thất bại', getErrorMessage(err, 'Giao dịch thất bại. Vui lòng kiểm tra lại số dư.'));
     } finally {
       setIsBuyingItemId(null);
       setConfirmItem(null);
