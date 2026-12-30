@@ -2,6 +2,12 @@
  * Helper utility to parse and translate API responses/errors into user-friendly messages.
  */
 
+import {
+  BILLING_DISABLED_ERROR_CODE,
+  BILLING_DISABLED_MESSAGE,
+  BILLING_DISABLED_TITLE,
+} from '@/lib/billing';
+
 const GENERIC_ERROR_MESSAGE = 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.';
 const SERVER_ERROR_MESSAGE =
   'Hệ thống đang quá tải hoặc gặp sự cố kết nối máy chủ. Vui lòng thử lại sau.';
@@ -45,6 +51,7 @@ const COMMON_ERRORS_VI: Record<string, string> = {
   'CacheServiceUnavailable': 'Dịch vụ tạm thời không khả dụng do sự cố hệ thống bộ nhớ đệm.',
   'InternalServerError': 'Đã xảy ra lỗi nội bộ trong hệ thống. Vui lòng thử lại sau.',
   'TranslationServiceUnavailable': 'Dịch vụ dịch thuật tạm thời gặp sự cố. Vui lòng thử lại sau.',
+  [BILLING_DISABLED_ERROR_CODE]: `${BILLING_DISABLED_TITLE} ${BILLING_DISABLED_MESSAGE}`,
   'Request Entity Too Large': 'Văn bản gửi lên vượt quá giới hạn dung lượng cho phép.',
   'Content Too Large': 'Văn bản gửi lên vượt quá giới hạn dung lượng cho phép.',
 };

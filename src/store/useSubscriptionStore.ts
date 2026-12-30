@@ -22,6 +22,8 @@ export interface VolumeUsageInfo {
   used_hr: number;
   used_day: number;
   service_available?: boolean;
+  billing_mode?: 'enable' | 'disabled';
+  billing_enabled?: boolean;
   translation_zh_limit?: number;
 }
 

@@ -13,6 +13,12 @@ import { RegisterResponse } from '@/lib/api/subscriptions';
 import { useCoinStore } from '@/store/useCoinStore';
 import { initiateCoinPurchase } from '@/lib/api/coins';
 import { getErrorMessage } from '@/lib/errorHelper';
+import {
+  BILLING_DISABLED_MESSAGE,
+  BILLING_DISABLED_TITLE,
+  isBillingDisabled,
+  isBillingDisabledError,
+} from '@/lib/billing';
 
 /**
  * Subscription tab with current status, pricing cards, and transaction history.
@@ -26,10 +32,12 @@ export default function SubscriptionHistoryTab() {
     endDate,
     plans,
     coinConfigs,
+    usageData,
     isLoading,
     fetchPlans,
     fetchCoinConfigs,
     fetchSubscription,
+    fetchUsage,
     registerPlan,
   } = useSubscriptionStore();
 
@@ -82,6 +90,7 @@ export default function SubscriptionHistoryTab() {
     fetchPlans();
     fetchCoinConfigs();
     fetchSubscription();
+    fetchUsage();
     fetchWalletBalances();
     fetchCoinConfig();
     getSubscriptionHistory()
@@ -95,7 +104,16 @@ export default function SubscriptionHistoryTab() {
         setActiveSubTab('coins');
       }
     }
-  }, [fetchPlans, fetchCoinConfigs, fetchSubscription, fetchWalletBalances, fetchCoinConfig]);
+  }, [fetchPlans, fetchCoinConfigs, fetchSubscription, fetchUsage, fetchWalletBalances, fetchCoinConfig]);
+
+  const showBillingDisabledNotice = () => {
+    setAlertConfig({
+      isOpen: true,
+      title: BILLING_DISABLED_TITLE,
+      message: BILLING_DISABLED_MESSAGE,
+      type: 'info',
+    });
+  };
 
   const refreshHistory = () => {
     getSubscriptionHistory()
@@ -109,6 +127,11 @@ export default function SubscriptionHistoryTab() {
     const targetIdx = tiers.indexOf(planTier);
 
     if (targetIdx > currentIdx) {
+      if (isBillingDisabled(usageData)) {
+        showBillingDisabledNotice();
+        return;
+      }
+
       // Upgrade Flow
       let warningMsg = `Bạn đồng ý nâng cấp lên gói ${planTier.toUpperCase()}? \n\n`;
       if (currentTier && currentTier !== 'Free') {
@@ -156,6 +179,10 @@ export default function SubscriptionHistoryTab() {
       }
       refreshHistory();
     } catch (err: any) {
+      if (isBillingDisabledError(err)) {
+        showBillingDisabledNotice();
+        return;
+      }
       setAlertConfig({
         isOpen: true,
         title: 'Thất bại',
@@ -188,6 +215,11 @@ export default function SubscriptionHistoryTab() {
   };
 
   const handleInitiateCoinPurchase = async () => {
+    if (isBillingDisabled(usageData)) {
+      showBillingDisabledNotice();
+      return;
+    }
+
     const amount = selectedCoinAmount === 'custom' ? parseInt(customCoinAmount) : selectedCoinAmount;
     if (!amount || isNaN(amount) || amount <= 0) {
       setAlertConfig({
@@ -209,6 +241,10 @@ export default function SubscriptionHistoryTab() {
         });
       }
     } catch (err: any) {
+      if (isBillingDisabledError(err)) {
+        showBillingDisabledNotice();
+        return;
+      }
       setAlertConfig({
         isOpen: true,
         title: 'Thất bại',

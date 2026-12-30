@@ -9,6 +9,12 @@ import AlertModal from '@/components/AlertModal';
 import PaymentQRModal from '@/components/PaymentQRModal';
 import { RegisterResponse } from '@/lib/api/subscriptions';
 import { getErrorMessage } from '@/lib/errorHelper';
+import {
+  BILLING_DISABLED_MESSAGE,
+  BILLING_DISABLED_TITLE,
+  isBillingDisabled,
+  isBillingDisabledError,
+} from '@/lib/billing';
 
 export default function PricingPage() {
   const params = useParams();
@@ -23,10 +29,12 @@ export default function PricingPage() {
     endDate,
     plans,
     coinConfigs,
+    usageData,
     isLoading,
     fetchPlans,
     fetchCoinConfigs,
     fetchSubscription,
+    fetchUsage,
     registerPlan,
     cancelPendingDowngrade
   } = useSubscriptionStore();
@@ -72,10 +80,20 @@ export default function PricingPage() {
   useEffect(() => {
     fetchPlans();
     fetchCoinConfigs();
+    fetchUsage();
     if (isAuthenticated) {
       fetchSubscription();
     }
-  }, [fetchPlans, fetchCoinConfigs, fetchSubscription, isAuthenticated]);
+  }, [fetchPlans, fetchCoinConfigs, fetchUsage, fetchSubscription, isAuthenticated]);
+
+  const showBillingDisabledNotice = () => {
+    setAlertConfig({
+      isOpen: true,
+      title: BILLING_DISABLED_TITLE,
+      message: BILLING_DISABLED_MESSAGE,
+      type: 'info',
+    });
+  };
 
   const handleAction = (planTier: string) => {
     if (!isAuthenticated) {
@@ -89,6 +107,11 @@ export default function PricingPage() {
     const targetIdx = tiers.indexOf(planTier);
 
     if (targetIdx > currentIdx) {
+      if (isBillingDisabled(usageData)) {
+        showBillingDisabledNotice();
+        return;
+      }
+
       // Nâng cấp (Upgrade Flow - Immediate replacement)
       let warningMsg = `Bạn đồng ý nâng cấp lên gói ${planTier.toUpperCase()}? \n\n`;
       if (currentTier && currentTier !== 'Free') {
@@ -157,6 +180,10 @@ export default function PricingPage() {
         });
       }
     } catch (err: any) {
+      if (isBillingDisabledError(err)) {
+        showBillingDisabledNotice();
+        return;
+      }
       setAlertConfig({
         isOpen: true,
         title: 'Thất bại',
