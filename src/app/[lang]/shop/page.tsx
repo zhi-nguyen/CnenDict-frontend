@@ -4,6 +4,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCoinStore } from '@/store/useCoinStore';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSubscriptionStore } from '@/store/useSubscriptionStore';
+import {
+  BILLING_DISABLED_MESSAGE,
+  BILLING_DISABLED_TITLE,
+  isBillingDisabled,
+  isBillingDisabledError,
+} from '@/lib/billing';
 import {
   getShopItems,
   purchaseShopItem,
@@ -125,6 +132,7 @@ export default function ShopPage() {
 
   const { wallets, fetchWalletBalances, shopItems: items, isLoadingShopItems: isLoadingItems, fetchShopItems } = useCoinStore();
   const { isAuthenticated } = useAuthStore();
+  const { usageData, fetchUsage } = useSubscriptionStore();
 
   const [activeTab, setActiveTab] = useState<'utility' | 'elite' | 'legendary'>('utility');
   const [isBuyingItemId, setIsBuyingItemId] = useState<string | null>(null);
@@ -182,10 +190,11 @@ export default function ShopPage() {
   useEffect(() => {
     // Cho phép Guest xem catalog cửa hàng, chỉ fetch ví khi đã đăng nhập
     fetchShopItems();
+    fetchUsage();
     if (isAuthenticated) {
       fetchWalletBalances(true);
     }
-  }, [isAuthenticated, lang]);
+  }, [isAuthenticated, lang, fetchUsage]);
 
   const getFilteredItems = () => {
     if (activeTab === 'utility') {
@@ -300,13 +309,34 @@ export default function ShopPage() {
     }
   };
 
+  const handleOpenTopUp = () => {
+    if (isBillingDisabled(usageData)) {
+      showAlert('info', BILLING_DISABLED_TITLE, BILLING_DISABLED_MESSAGE);
+      return;
+    }
+    setShowTopUpModal(true);
+  };
+
   // Tạo QR thanh toán nạp tiền
   const handleGenerateQR = async () => {
+    if (isBillingDisabled(usageData)) {
+      setShowTopUpModal(false);
+      setQrData(null);
+      showAlert('info', BILLING_DISABLED_TITLE, BILLING_DISABLED_MESSAGE);
+      return;
+    }
+
     setIsGeneratingQR(true);
     try {
       const data = await initiateCoinPurchase('zh', topUpAmount);
       setQrData(data);
     } catch (err) {
+      if (isBillingDisabledError(err)) {
+        setShowTopUpModal(false);
+        setQrData(null);
+        showAlert('info', BILLING_DISABLED_TITLE, BILLING_DISABLED_MESSAGE);
+        return;
+      }
       console.error(err);
       showAlert('error', 'Lỗi thanh toán', 'Không thể khởi tạo thanh toán. Thử lại sau.');
     } finally {
@@ -375,7 +405,7 @@ export default function ShopPage() {
             {/* Nút nạp tiền - Ẩn khi có modal mở để tránh đè z-index layout */}
             {!(showTopUpModal || showConfirmModal || showSplitWarning || successItem) ? (
               <button
-                onClick={() => setShowTopUpModal(true)}
+                onClick={handleOpenTopUp}
                 className="h-12 bg-primary hover:bg-primary/90 text-white font-bold px-6 rounded-full flex items-center gap-2 shadow-md hover:shadow-lg transition-all animate-in fade-in duration-200"
               >
                 <span className="material-symbols-outlined text-lg">add_card</span>

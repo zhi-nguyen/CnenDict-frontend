@@ -41,7 +41,7 @@ export default function Header() {
 
   const language = isMounted ? ((params?.lang as string) || 'zh') : 'zh';
   const { currentStreak, fetchGamificationData, isInitialized: isGamificationInit } = useGamificationStore();
-  const { tier: subscriptionTier, fetchSubscription, isInitialized: isSubInit } = useSubscriptionStore();
+  const { tier: subscriptionTier, fetchSubscription, fetchUsage, isInitialized: isSubInit } = useSubscriptionStore();
   const { wallets, fetchWalletBalances } = useCoinStore();
 
   const isHomeOrWritingPage = pathname === '/' || pathname === `/${language}` || pathname === `/${language}/writing` || pathname === `/writing`;
@@ -54,6 +54,10 @@ export default function Header() {
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
+
+  useEffect(() => {
+    fetchUsage();
+  }, [fetchUsage]);
 
   useEffect(() => {
     if (isAuthenticated) {
