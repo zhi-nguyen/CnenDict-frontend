@@ -12,6 +12,11 @@ import AlertModal from '@/components/AlertModal';
 import { getErrorMessage } from '@/lib/errorHelper';
 import { CommunityManageTab } from '@/components/profile/CommunityManageTab';
 import InventoryTab from '@/components/profile/InventoryTab';
+import {
+  COMMUNITY_DISABLED_MESSAGE,
+  COMMUNITY_DISABLED_TITLE,
+  isCommunityDisabled,
+} from '@/lib/communityFlag';
 
 type ProfileTab = 'info' | 'inventory' | 'security' | 'stats' | 'subs' | 'community';
 
@@ -26,7 +31,8 @@ const TABS: { id: ProfileTab; label: string; icon: string }[] = [
 
 export default function ProfilePage() {
   const { user, updateProfile } = useAuthStore();
-  const { tier } = useSubscriptionStore();
+  const { tier, usageData } = useSubscriptionStore();
+  const communityDisabled = isCommunityDisabled(usageData);
   const [activeTab, setActiveTab] = useState<ProfileTab>('info');
   const [alertConfig, setAlertConfig] = useState<{
     isOpen: boolean;
@@ -86,7 +92,17 @@ export default function ProfilePage() {
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      if (tab.id === 'community' && communityDisabled) {
+                        handleAlert({
+                          title: COMMUNITY_DISABLED_TITLE,
+                          message: COMMUNITY_DISABLED_MESSAGE,
+                          type: 'info',
+                        });
+                        return;
+                      }
+                      setActiveTab(tab.id);
+                    }}
                     className={`flex flex-col md:flex-row items-center gap-1 md:gap-2 py-1.5 px-0.5 md:px-5 md:py-2.5 rounded-xl md:rounded-full transition-all duration-200 flex-1 md:flex-none text-center ${
                       isActive
                         ? 'bg-primary text-white shadow-md shadow-primary/10 scale-[1.01]'
@@ -120,7 +136,7 @@ export default function ProfilePage() {
             {activeTab === 'subs' && (
               <SubscriptionHistoryTab />
             )}
-            {activeTab === 'community' && (
+            {activeTab === 'community' && !communityDisabled && (
               <div className="w-full">
                 <CommunityManageTab lang="zh" />
               </div>
