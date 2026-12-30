@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { Persona, Message, EMOTION_MAP } from './types';
 import ChatDrawer from './ChatDrawer';
@@ -8,6 +8,11 @@ import { useCoinStore } from '@/store/useCoinStore';
 import Link from 'next/link';
 import { getMediaUrl } from '@/lib/mediaUtils';
 
+
+const DESKTOP_BREAKPOINT_PX = 768;
+const INPUT_LINE_HEIGHT_PX = 24;
+const MAX_VISIBLE_LINES_MOBILE = 4;
+const MAX_VISIBLE_LINES_DESKTOP = 7;
 
 interface ChatViewProps {
   persona: Persona;
@@ -54,8 +59,34 @@ export default function ChatView({
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollAdjustmentRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
   const shouldScrollToBottomRef = useRef<boolean>(true);
+
+  const resizeTextarea = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const maxLines =
+      window.innerWidth >= DESKTOP_BREAKPOINT_PX
+        ? MAX_VISIBLE_LINES_DESKTOP
+        : MAX_VISIBLE_LINES_MOBILE;
+    const maxHeight = maxLines * INPUT_LINE_HEIGHT_PX;
+
+    textarea.style.height = 'auto';
+    const nextHeight = Math.min(textarea.scrollHeight, maxHeight);
+    textarea.style.height = `${nextHeight}px`;
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? 'auto' : 'hidden';
+  }, []);
+
+  useEffect(() => {
+    resizeTextarea();
+  }, [inputValue, resizeTextarea]);
+
+  useEffect(() => {
+    window.addEventListener('resize', resizeTextarea);
+    return () => window.removeEventListener('resize', resizeTextarea);
+  }, [resizeTextarea]);
 
   // Scroll to bottom helper
   const scrollToBottom = () => {
@@ -114,14 +145,25 @@ export default function ChatView({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const sendCurrentMessage = () => {
     const text = inputValue.trim();
-    if (!text || isSending || !isConnected) return;
+    if (!text || isSending || !isConnected || balance < chatCost) return;
 
     shouldScrollToBottomRef.current = true;
     onSendMessage(text);
     setInputValue('');
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendCurrentMessage();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      sendCurrentMessage();
+    }
   };
 
   const handleAnswerQuiz = (quizId: number, selectedOption: string, correctAnswer: string) => {
@@ -222,7 +264,7 @@ export default function ChatView({
               return (
                 <div key={msg.id} className="flex gap-3 items-start justify-end animate-slide-up">
                   <div className="bg-primary text-white shadow-lg rounded-2xl rounded-tr-none p-4 md:p-5 max-w-[80%]">
-                    <p className="font-body-base text-body-base leading-relaxed break-words" style={chineseFontStyle}>{msg.text}</p>
+                    <p className="font-body-base text-body-base leading-relaxed break-words whitespace-pre-wrap" style={chineseFontStyle}>{msg.text}</p>
                   </div>
                   <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shrink-0 shadow-md text-white font-bold text-sm overflow-hidden">
                     {user && user.avatar ? (
@@ -381,34 +423,39 @@ export default function ChatView({
         )}
 
         <form onSubmit={handleSubmit} className="max-w-4xl mx-auto relative group">
-          <div className="absolute -inset-1 bg-gradient-to-r from-premium-start/20 to-premium-end/20 rounded-[2rem] blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500"></div>
-          <div className="relative bg-white rounded-[1.5rem] shadow-2xl border border-outline/50 p-1.5 md:p-2 pl-4 md:pl-5 pr-2 flex items-center gap-2 md:gap-3">
-            <input
-              type="text"
+          <div className="absolute -inset-1 bg-gradient-to-r from-premium-start/20 to-premium-end/20 rounded-[1.75rem] blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500"></div>
+          <div className="relative bg-white rounded-[1.5rem] shadow-2xl border border-outline/50 px-4 pt-3.5 pb-2.5 md:px-5 md:pt-4 md:pb-3 flex flex-col gap-2">
+            <textarea
+              ref={textareaRef}
+              rows={1}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={handleKeyDown}
               disabled={isSending || !isConnected || balance < chatCost}
               autoComplete="off"
               enterKeyHint="send"
               placeholder={balance < chatCost ? `Vui lòng nạp thêm ${currentLang === 'zh' ? 'Linh Thạch' : 'Coin'}...` : isConnected ? 'Nhập tin nhắn...' : 'Đang kết nối...'}
-              className="flex-1 min-w-0 border-none focus:ring-0 bg-transparent text-base md:text-body-base py-2.5 md:py-3 px-1 md:px-2 placeholder:text-on-surface-variant/40 outline-none focus:outline-none text-slate-800 disabled:opacity-50"
-              style={chineseFontStyle}
+              className="w-full min-w-0 resize-none overflow-hidden border-none bg-transparent p-0 text-base placeholder:text-on-surface-variant/40 outline-none focus:outline-none focus:ring-0 text-slate-800 disabled:opacity-50 max-h-[96px] md:max-h-[168px] sidebar-scroll"
+              style={{ ...chineseFontStyle, lineHeight: `${INPUT_LINE_HEIGHT_PX}px` }}
             />
 
-            <button
-              type="submit"
-              disabled={isSending || !inputValue.trim() || !isConnected || balance < chatCost}
-              className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-primary text-white hover:bg-[#334155] active:scale-95 flex items-center justify-center shadow-lg transition-all disabled:opacity-50 focus:outline-none shrink-0"
-              title="Gửi"
-            >
-              <span className="material-symbols-outlined text-[18px] md:text-[20px]">send</span>
-            </button>
-          </div>
-          
-          {/* Cost Indicator & Balance details */}
-          <div className="flex justify-between items-center px-4 mt-2 text-[10px] text-secondary font-bold">
-            <span>Chi phí: {currentLang === 'zh' ? '💎' : '🪙'} {chatCost} / tin nhắn</span>
-            <span>Số dư: {balance}</span>
+            {/* Bottom Toolbar: Cost / Balance & Send Button */}
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] md:text-[11px] text-secondary font-bold min-w-0">
+                <span>Chi phí: {currentLang === 'zh' ? '💎' : '🪙'} {chatCost} / tin nhắn</span>
+                <span className="text-outline hidden sm:inline">•</span>
+                <span>Số dư: {balance}</span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSending || !inputValue.trim() || !isConnected || balance < chatCost}
+                className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-primary text-white hover:bg-primary/90 active:scale-95 flex items-center justify-center shadow-lg transition-all disabled:opacity-50 focus:outline-none shrink-0"
+                title="Gửi"
+              >
+                <span className="material-symbols-outlined text-[18px] md:text-[20px]">arrow_upward</span>
+              </button>
+            </div>
           </div>
         </form>
       </footer>
