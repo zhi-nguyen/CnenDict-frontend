@@ -5,6 +5,12 @@ import Link from 'next/link';
 import { usePathname, useParams, useSearchParams } from 'next/navigation';
 import { useUIStore } from '@/store/useUIStore';
 import { useSubscriptionStore } from '@/store/useSubscriptionStore';
+import {
+  COMMUNITY_DISABLED_MESSAGE,
+  COMMUNITY_DISABLED_TITLE,
+  isCommunityDisabled,
+} from '@/lib/communityFlag';
+import AlertModal from '@/components/AlertModal';
 import SettingsPanel from '@/components/SettingsPanel';
 
 const navItems = [
@@ -27,6 +33,8 @@ interface SidebarNavProps {
   isDesktopSidebarCollapsed: boolean;
   setSidebarOpen: (open: boolean) => void;
   items: typeof navItems;
+  communityDisabled: boolean;
+  onCommunityBlocked: () => void;
 }
 
 // Sub-component wrapped in Suspense to resolve searchParams SSR deopt warning
@@ -37,6 +45,8 @@ function SidebarNav({
   isDesktopSidebarCollapsed,
   setSidebarOpen,
   items,
+  communityDisabled,
+  onCommunityBlocked,
 }: SidebarNavProps) {
   const searchParams = useSearchParams();
   const currentTab = searchParams ? (searchParams.get('tab') || 'feed') : 'feed';
@@ -59,7 +69,13 @@ function SidebarNav({
             <Link
               key={item.href}
               href={targetHref}
-              onClick={() => setSidebarOpen(false)}
+              onClick={(e) => {
+                setSidebarOpen(false);
+                if (item.activeKey !== 'dictionary' && communityDisabled) {
+                  e.preventDefault();
+                  onCommunityBlocked();
+                }
+              }}
               className={`flex items-center h-12 rounded-full transition-all ${isDesktopSidebarCollapsed ? 'md:justify-center px-3 md:px-0' : 'px-3 justify-start'} ${isActive ? 'bg-primary text-white font-bold' : 'text-secondary hover:bg-hover-bg hover:text-primary'}`}
             >
               <span className={`material-symbols-outlined ${isActive ? 'filled' : ''} w-6 flex justify-center shrink-0`}>{item.icon}</span>
@@ -75,7 +91,13 @@ function SidebarNav({
             <Link
               key={item.href}
               href={targetHref}
-              onClick={() => setSidebarOpen(false)}
+              onClick={(e) => {
+                setSidebarOpen(false);
+                if (item.href === '/community' && communityDisabled) {
+                  e.preventDefault();
+                  onCommunityBlocked();
+                }
+              }}
               className={`flex items-center h-12 rounded-full transition-all ${isDesktopSidebarCollapsed ? 'md:justify-center px-3 md:px-0' : 'px-3 justify-start'} ${isActive ? 'bg-primary text-white' : 'text-secondary hover:bg-hover-bg hover:text-primary'}`}
             >
               <span className={`material-symbols-outlined ${isActive ? 'filled' : ''} w-6 flex justify-center shrink-0`}>{item.icon}</span>
@@ -145,7 +167,9 @@ export default function Sidebar() {
 
   const language = isMounted ? ((params?.lang as string) || 'zh') : 'zh';
   const { isSidebarOpen, setSidebarOpen, isDesktopSidebarCollapsed, toggleDesktopSidebar, setSettingsOpen } = useUIStore();
-  const { tier: subscriptionTier } = useSubscriptionStore();
+  const { tier: subscriptionTier, usageData } = useSubscriptionStore();
+  const [isCommunityAlertOpen, setIsCommunityAlertOpen] = React.useState(false);
+  const communityDisabled = isCommunityDisabled(usageData);
   const sidebarRef = React.useRef<HTMLElement>(null);
 
   React.useEffect(() => {
@@ -299,6 +323,8 @@ export default function Sidebar() {
               isDesktopSidebarCollapsed={isDesktopSidebarCollapsed}
               setSidebarOpen={setSidebarOpen}
               items={items}
+              communityDisabled={communityDisabled}
+              onCommunityBlocked={() => setIsCommunityAlertOpen(true)}
             />
           </Suspense>
 
@@ -326,6 +352,14 @@ export default function Sidebar() {
 
       {/* Settings Panel (slide-over) */}
       <SettingsPanel />
+
+      <AlertModal
+        isOpen={isCommunityAlertOpen}
+        type="info"
+        title={COMMUNITY_DISABLED_TITLE}
+        message={COMMUNITY_DISABLED_MESSAGE}
+        onClose={() => setIsCommunityAlertOpen(false)}
+      />
     </>
   );
 }

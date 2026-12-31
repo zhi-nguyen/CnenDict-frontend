@@ -24,6 +24,8 @@ export interface VolumeUsageInfo {
   service_available?: boolean;
   billing_mode?: 'enable' | 'disabled';
   billing_enabled?: boolean;
+  community_mode?: 'enable' | 'disabled';
+  community_enabled?: boolean;
   translation_zh_limit?: number;
 }
 

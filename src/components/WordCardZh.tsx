@@ -8,6 +8,8 @@ import AddToNotebookModal from './dictionary/AddToNotebookModal';
 import AuthModal from '@/components/auth/AuthModal';
 import { speakChinese, playTTSWithClientCache } from '@/lib/zhUtils';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSubscriptionStore } from '@/store/useSubscriptionStore';
+import { isCommunityEnabledForFetch } from '@/lib/communityFlag';
 import { djangoClient } from '@/lib/apiClient';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { getGuestId } from '@/lib/guest';
@@ -129,6 +131,8 @@ const TranslationVi = ({ text }: { text: string }) => {
 
 export default function WordCardZh({ word, onPracticeClick, onCharClick }: WordCardZhProps) {
   const { isAuthenticated } = useAuthStore();
+  const usageData = useSubscriptionStore((state) => state.usageData);
+  const communityEnabled = isCommunityEnabledForFetch(usageData);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [visibleExamplesCount, setVisibleExamplesCount] = useState(5);
@@ -452,7 +456,7 @@ export default function WordCardZh({ word, onPracticeClick, onCharClick }: WordC
         defaultReportType={activeReportType}
       />
 
-      {word.id && isUUID(word.id) && (
+      {word.id && isUUID(word.id) && communityEnabled && (
         <WordCommentSection
           wordId={word.id}
           lang="zh"
@@ -460,7 +464,7 @@ export default function WordCardZh({ word, onPracticeClick, onCharClick }: WordC
         />
       )}
 
-      {reportCommentConfig.isOpen && (
+      {communityEnabled && reportCommentConfig.isOpen && (
         <CommunityReportModal
           isOpen={reportCommentConfig.isOpen}
           onClose={() => setReportCommentConfig({ isOpen: false, commentId: '' })}

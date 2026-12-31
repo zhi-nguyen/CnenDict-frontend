@@ -5,6 +5,9 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { ForumFeed } from '@/components/community/ForumFeed';
 import { LeaderboardPanel } from '@/components/community/LeaderboardPanel';
 import { CommunityManageTab } from '@/components/profile/CommunityManageTab';
+import { CommunityDisabledNotice } from '@/components/community/CommunityDisabledNotice';
+import { useSubscriptionStore } from '@/store/useSubscriptionStore';
+import { isCommunityDisabled, isCommunityEnabledForFetch } from '@/lib/communityFlag';
 
 interface CommunityPageProps {
   params: {
@@ -16,8 +19,21 @@ export default function CommunityPage({ params }: CommunityPageProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const lang = params.lang || 'zh';
+  const usageData = useSubscriptionStore((state) => state.usageData);
 
   const activeTab = searchParams ? (searchParams.get('tab') || 'feed') : 'feed';
+
+  if (isCommunityDisabled(usageData)) {
+    return <CommunityDisabledNotice lang={lang} />;
+  }
+
+  if (!isCommunityEnabledForFetch(usageData)) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-6">
+        <div className="w-8 h-8 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+      </div>
+    );
+  }
 
   const changeTab = (tabName: string) => {
     router.push(`/${lang}/community?tab=${tabName}`);
