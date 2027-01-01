@@ -24,7 +24,7 @@ export async function handleProxy(
 
   const headers = new Headers();
   // Copy safe headers from the client request
-  const headersToCopy = ['content-type', 'accept', 'authorization', 'cookie', 'x-csrftoken'];
+  const headersToCopy = ['content-type', 'accept', 'authorization', 'cookie', 'x-csrftoken', 'x-guest-id'];
   for (const h of headersToCopy) {
     const val = request.headers.get(h);
     if (val) headers.set(h, val);
@@ -51,8 +51,11 @@ export async function handleProxy(
   try {
     const res = await fetch(targetUrl, fetchOptions);
     const responseHeaders = new Headers();
-    const contentType = res.headers.get('content-type');
-    if (contentType) responseHeaders.set('content-type', contentType);
+    const passthroughHeaders = ['content-type', 'retry-after', 'cache-control'];
+    for (const h of passthroughHeaders) {
+      const val = res.headers.get(h);
+      if (val) responseHeaders.set(h, val);
+    }
 
     // Forward Set-Cookie headers from Django back to the client browser
     // getSetCookie retrieves all Set-Cookie headers individually
